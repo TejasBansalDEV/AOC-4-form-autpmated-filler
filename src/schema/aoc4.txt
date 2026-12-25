@@ -1,0 +1,364 @@
+# Form No. AOC-4 as notified for use from 14 July 2025.
+# S|id|title                      section
+# H|text                          heading
+# N|text                          note shown to the user
+# F|key|no|label|type|flags|aliases          one value
+# Y|key|no|label|type|flags|aliases          current and previous period
+# G|key|no|label|rows|col:label:type,...     numbered rows
+# M|key|no|label|col:label:type,...          matrix, followed by its R rows
+# R|key|no|label|flags                       matrix row
+# Types: text long date amt num pct dec yn yna opt
+# "auto" marks what the MCA website fills by itself from the CIN, DIN or an SRN.
+# Flags (;): req auto neg cr dr ctx=x sum=a+b-c opt=A/B if=key:Value
+# Aliases (;): a leading ~ means "only when the heading above matches ctx"
+S|company|Company
+F|co.cin|1(a)|Corporate Identity Number (CIN)|text|req
+F|co.auth_capital|1(b)|Authorised capital of the company as on the date of filing|amt
+F|co.members|1(c)|Number of members of the company as on the date of filing|num
+F|co.name|2(a)|Name of the company|text|req;auto
+F|co.address|2(b)|Address of the registered office of the company|long|auto
+F|co.email|2(c)|E-mail ID of the company|text|auto
+H|Financial year
+F|fy.from|3|From|date|req
+F|fy.to|3|To|date|req
+H|Board meeting
+F|bd.date|4(a)|Date of Board meeting in which financial statements are approved|date|req
+F|bd.nature|4(b)(i)|Nature of financial statements|opt|req;opt=Adopted Financial statements/Provisional un-adopted Financial statements/Revised Financial statements u~s 130/Revised Financial statements u~s 131
+F|bd.revision|4(b)(ii)|Nature of revision|opt|opt=Financial statement/Directors' Report/Both
+F|bd.prov_filed|4(b)(iii)|Whether provisional financial statements filed earlier|yna
+F|bd.adjourned|4(b)(iv)|Whether adopted in adjourned AGM|yna
+F|bd.adj_date|4(b)(v)|Date of adjourned AGM in which financial statements were adopted|date|if=bd.adjourned:Yes
+F|bd.inc28|4(b)(vi)|SRN of form INC-28|text
+F|bd.aoc4|4(b)(vii)|SRN of form AOC-4|text
+F|bd.order_date|4(b)(viii)|Date of order of competent authority|date
+S|people|Signatories and AGM
+N|The MCA website fills in names from the DIN or PAN. Enter them here so you can compare.
+G|sign|4(c)|Who signed the financial statements|5|id:DIN or PAN:text,name:Name:text,role:Designation:text,date:Date signed:date
+F|br.date|5(a)|Date of Board meeting in which Board's report was approved|date|req
+G|brsign|5(b)|Who signed the Board's report|3|id:DIN or PAN:text,name:Name:text,role:Designation:text,date:Date signed:date
+F|au.date|6|Date of signing of reports on the financial statements by the auditors|date|req
+H|Annual general meeting
+F|agm.held|7(a)|Whether annual general meeting (AGM) held|yna|req
+F|agm.date|7(b)|If yes, date of AGM|date|if=agm.held:Yes|date of agm;date of annual general meeting
+F|agm.due|7(c)|Due date of AGM|date
+F|agm.ext|7(d)|Whether any extension for AGM granted|yn
+F|agm.gnl1|7(e)|SRN of GNL-1|text|if=agm.ext:Yes
+F|agm.ext_due|7(f)|Due date of AGM after grant of extension|date|if=agm.ext:Yes
+S|other|Group, auditor and books
+F|sub.is|8(a)|Whether the company is a subsidiary company|yn|req
+F|sub.hold_cin|8(b)|CIN or other registration number of the holding company|text|if=sub.is:Yes
+F|sub.hold_name|8(c)|Name of the holding company|text|if=sub.is:Yes
+F|sub.prov|8(d)|Provision pursuant to which the company has become a subsidiary|opt|opt=Section 2(87)(i)/Section 2(87)(ii);if=sub.is:Yes
+F|sub.has|8(e)|Whether the company has a subsidiary, associate company or joint venture|yn|req
+H|Auditor
+N|The MCA website fills in the auditor from the ADT-1 SRN. Everything after the SRN is optional here.
+F|aud.count|9|Number of Auditors|num|auto
+F|aud.adt1|9|SRN of Form ADT-1|text|req
+F|aud.pan|9(b)|Income-tax PAN of auditor or auditor's firm|text|auto
+F|aud.cat|9(c)|Category of auditor|opt|auto;opt=Individual/Auditor's firm
+F|aud.reg|9(d)|Membership number of auditor or registration number of auditor's firm|text|auto
+F|aud.name|9(e)|Name of the auditor or auditor's firm|text|auto
+F|aud.addr|9(f)|Address of the auditor, with city, district, state and PIN code|long|auto
+F|aud.mem_name|9(g)(i)|Name of the member signing for the firm|text|if=aud.cat:Auditor's firm
+F|aud.mem_no|9(g)(ii)|Membership number of that member|text|if=aud.cat:Auditor's firm
+H|General information
+F|gen.industry|10(a)|Type of Industry|opt|req;opt=Commercial & Industrial/Banking Company/Insurance Company/Power Company/Non-banking Financial Company (NBFC) registered with RBI
+F|gen.sch3|10(b)|Whether Schedule III of the Companies Act, 2013 is applicable|yn|req
+F|gen.cfs|11|Whether consolidated financial statements required or not|yn|req
+H|Books of account
+F|bk.elec|12(a)|Whether books of account are maintained in electronic form|yn|req
+F|bk.addr|12(b)|Complete postal address of the place of computer servers|long|if=bk.elec:Yes
+F|bk.sp_name|12(c)(i)|Name of the service provider|text
+F|bk.sp_ip|12(c)(ii)|Internet protocol address of service provider|text
+F|bk.sp_loc|12(c)(iii)|Location of the service provider|text
+F|bk.cloud|12(c)(iv)|Whether books of account are maintained on cloud|yn
+F|bk.sp_addr|12(c)(v)|Address as provided by the service provider|long
+S|bs|Balance sheet
+N|Enter full rupees, not lakhs or thousands. Totals are added up for you.
+H|Equity and liabilities
+Y|bs.share_capital|(1)(a)|Share capital|amt|cr;ctx=eq|equity share capital
+Y|bs.reserves|(1)(b)|Reserves and surplus|amt|neg;cr;ctx=eq|reserves;reserve and surplus;other equity;surplus
+Y|bs.warrants|(1)(c)|Money received against share warrants|amt|cr;ctx=eq
+Y|bs.share_app|(2)|Share application money pending allotment|amt|cr;ctx=eq|share application money
+Y|bs.lt_borrow|(3)(a)|Long term borrowings|amt|cr;ctx=ncl|~borrowings;long term borrowing;non current borrowings
+Y|bs.dtl|(3)(b)|Deferred tax liabilities (net)|amt|cr;ctx=ncl|deferred tax liability;deferred tax liability net;deferred tax liabilities
+Y|bs.other_ltl|(3)(c)|Other long-term liabilities|amt|cr;ctx=ncl|other non current liabilities;other long term liability
+Y|bs.lt_prov|(3)(d)|Long term provisions|amt|cr;ctx=ncl|~provisions
+Y|bs.st_borrow|(4)(a)|Short term borrowings|amt|cr;ctx=cl|~borrowings;short term borrowing;current borrowings
+Y|bs.tp_msme|(4)(b)(i)|Trade payables: micro enterprises and small enterprises|amt|cr;ctx=cl|total outstanding dues of micro enterprises and small enterprises;total outstanding dues of micro and small enterprises;dues to micro and small enterprises
+Y|bs.tp_other|(4)(b)(ii)|Trade payables: creditors other than micro and small enterprises|amt|cr;ctx=cl|total outstanding dues of creditors other than micro enterprises and small enterprises;total outstanding dues of creditors other than micro and small enterprises;dues to others
+Y|bs.trade_pay|(4)(b)|Trade payables (total)|amt|sum=bs.tp_msme+bs.tp_other|trade payables;trade payable;sundry creditors
+Y|bs.other_cl|(4)(c)|Other current liabilities|amt|cr;ctx=cl|other current liability
+Y|bs.st_prov|(4)(d)|Short term provisions|amt|cr;ctx=cl|~provisions;short term provision
+Y|bs.total_el||Total equity and liabilities|amt|sum=bs.share_capital+bs.reserves+bs.warrants+bs.share_app+bs.lt_borrow+bs.dtl+bs.other_ltl+bs.lt_prov+bs.st_borrow+bs.trade_pay+bs.other_cl+bs.st_prov|~total
+H|Assets
+Y|bs.ppe|1(a)(i)|Property Plant and Equipment|amt|dr;ctx=nca|tangible assets;fixed assets;property plant and equipments;property plant and equipment and intangible assets
+Y|bs.intangible|1(a)(ii)|Intangible assets|amt|dr;ctx=nca|intangible asset
+Y|bs.cwip|1(a)(iii)|Capital work-in-progress|amt|dr;ctx=nca
+Y|bs.iaud|1(a)(iv)|Intangible assets under development|amt|dr;ctx=nca
+Y|bs.nc_inv|1(b)|Non-current Investments|amt|dr;ctx=nca|~investments;long term investments
+Y|bs.dta|1(c)|Deferred tax assets (net)|amt|dr;ctx=nca|deferred tax asset;deferred tax asset net;deferred tax assets
+Y|bs.lt_loans|1(d)|Long term loans and advances|amt|dr;ctx=nca|~loans and advances
+Y|bs.other_nca|1(e)|Other non-current assets|amt|dr;ctx=nca|other non current asset
+Y|bs.c_inv|2(a)|Current Investments|amt|dr;ctx=ca|~investments;short term investments
+Y|bs.inventory|2(b)|Inventories|amt|dr;ctx=ca|inventory;stock in hand;closing stock
+Y|bs.receivables|2(c)|Trade receivables|amt|dr;ctx=ca|sundry debtors;trade receivable
+Y|bs.cash|2(d)|Cash and cash equivalents|amt|dr;ctx=ca|cash and bank balances;cash and bank balance;cash and cash equivalent
+Y|bs.st_loans|2(e)|Short term loans and advances|amt|dr;ctx=ca|~loans and advances
+Y|bs.other_ca|2(f)|Other current assets|amt|dr;ctx=ca|other current asset
+Y|bs.total_a||Total assets|amt|sum=bs.ppe+bs.intangible+bs.cwip+bs.iaud+bs.nc_inv+bs.dta+bs.lt_loans+bs.other_nca+bs.c_inv+bs.inventory+bs.receivables+bs.cash+bs.st_loans+bs.other_ca|~total
+S|breakup|Balance sheet break-up
+N|These break-ups cover unsecured items. MCA needs 0 where nothing applies.
+H|A. Long term borrowings (unsecured)
+Y|ba.bonds|A1|Bonds or debentures|amt|cr
+Y|ba.tl_bank|A2a|Term loans from banks|amt|cr
+Y|ba.tl_other|A2b|Term loans from other parties|amt|cr
+Y|ba.deferred|A3|Deferred payment liabilities|amt|cr
+Y|ba.deposits|A4|Deposits|amt|cr
+Y|ba.related|A5|Loans and advances from related parties|amt|cr
+Y|ba.lease|A6|Long term maturities of financial lease obligations|amt|cr
+Y|ba.other|A7|Other loans & advances|amt|cr
+Y|ba.total||Total long-term borrowings (unsecured)|amt|sum=ba.bonds+ba.tl_bank+ba.tl_other+ba.deferred+ba.deposits+ba.related+ba.lease+ba.other
+Y|ba.guar|A8|Out of above total, aggregate amount guaranteed by directors|amt
+H|B. Short-term borrowings (unsecured)
+Y|bb.bank|B1a|Loans repayable on demand from banks|amt|cr
+Y|bb.other|B1b|Loans repayable on demand from other parties|amt|cr
+Y|bb.related|B2|Loans and advances from related parties|amt|cr
+Y|bb.deposits|B3|Deposits|amt|cr
+Y|bb.others|B4|Other loans and advances|amt|cr
+Y|bb.total||Total short-term borrowings (unsecured)|amt|sum=bb.bank+bb.other+bb.related+bb.deposits+bb.others
+Y|bb.guar|B5|Out of above total, aggregate amount guaranteed by directors|amt
+H|C. Long-term loans and advances (unsecured, considered good)
+Y|bc.capital|C1|Capital advances|amt|dr
+Y|bc.related|C2|Loans and advances to other related parties|amt|dr
+Y|bc.other|C3|Other loans and advances|amt|dr
+Y|bc.total||Total long term loans and advances|amt|sum=bc.capital+bc.related+bc.other
+Y|bc.p_rel|C4a|Less: provision for bad and doubtful, from related parties|amt
+Y|bc.p_oth|C4b|Less: provision for bad and doubtful, from others|amt
+Y|bc.net|C5|Net long term loans and advances (unsecured, considered good)|amt|sum=bc.total-bc.p_rel-bc.p_oth
+Y|bc.dir|C6|Loans and advances due by directors or other officers of the company|amt
+H|D. Long-term loans and advances (doubtful)
+Y|bd2.capital|D1|Capital advances|amt|dr
+Y|bd2.related|D2|Loans and advances to related parties|amt|dr
+Y|bd2.other|D3|Other loans and advances|amt|dr
+Y|bd2.total||Total long term loans and advances|amt|sum=bd2.capital+bd2.related+bd2.other
+Y|bd2.p_rel|D4a|Less: provision for bad and doubtful, from related parties|amt
+Y|bd2.p_oth|D4b|Less: provision for bad and doubtful, from others|amt
+Y|bd2.net|D5|Net long term loans and advances (doubtful)|amt|sum=bd2.total-bd2.p_rel-bd2.p_oth
+Y|bd2.dir|D6|Loans and advances due by directors or other officers of the company|amt
+H|E. Trade receivables
+Y|be.secured|E1|Secured, considered good|amt|dr
+Y|be.unsecured|E2|Unsecured, considered good|amt|dr
+Y|be.doubtful|E3|Doubtful|amt|dr
+Y|be.total||Total trade receivables|amt|sum=be.secured+be.unsecured+be.doubtful
+Y|be.prov|E4|Less: provision for bad and doubtful debts|amt
+Y|be.net|E5|Net trade receivables|amt|sum=be.total-be.prov
+Y|be.dir|E6|Debt due by directors or other officers of the company|amt
+S|bsparam|Balance sheet details
+F|p.noncash|1|Amount of issue for contracts without payment received in cash during reporting period|amt
+F|p.sam_given|2|Share application money given|amt
+F|p.sam_given_yr|3|Share application money given during the reporting period|amt
+F|p.sam_recd|4|Share application money received during the reporting period|amt
+F|p.sam_refund|5|Share application money received and due for refund|amt
+F|p.foreign_co|6|Paid-up capital held by foreign company|pct
+F|p.foreign_hold|7|Paid-up capital held by foreign holding and/or through its subsidiaries|pct
+F|p.buyback|8|Number of shares bought back during the reporting period|num
+F|p.dep_acc|9|Deposits accepted or renewed during the reporting period|amt
+F|p.dep_unpaid_yr|10|Deposits matured and claimed but not paid during the reporting period|amt
+F|p.dep_unpaid|11|Deposits matured and claimed but not paid|amt
+F|p.dep_unclaimed|12|Deposits matured, but not claimed|amt
+F|p.deb_unclaimed|13|Unclaimed matured debentures|amt
+F|p.deb_unpaid|14|Debentures claimed but not paid|amt
+F|p.dep_int|15|Interest on deposits accrued and due but not paid|amt
+F|p.unpaid_div|16|Unpaid dividend|amt
+F|p.inv_sub|17|Investment in subsidiary companies|amt
+F|p.inv_govt|18|Investment in government companies|amt
+F|p.cap_reserve|19|Capital reserve|amt
+F|p.iepf|20|Amount due for transfer to Investor Education and Protection Fund (IEPF)|amt
+F|p.icd|21|Inter-corporate deposits|amt
+F|p.as18|22|Gross value of transaction as per AS-18 (if applicable)|amt
+F|p.cap_subsidy|23|Capital subsidies or grants received from government authority(ies)|amt
+F|p.calls_dir|24|Calls unpaid by directors|amt
+F|p.calls_oth|25|Calls unpaid by others|amt
+F|p.forfeited|26|Forfeited shares (amount originally paid-up)|amt
+F|p.reissued|27|Forfeited shares reissued|yn|req
+F|p.bor_fia|28|Borrowing from foreign institutional agencies|amt
+F|p.bor_foreign|29|Borrowing from foreign companies|amt
+F|p.icb_sec|30|Inter-corporate borrowings secured|amt
+F|p.icb_unsec|31|Inter-corporate borrowings unsecured|amt
+F|p.cp|32|Commercial Paper|amt
+F|p.war_eq|33|Conversion of warrants into equity shares during the reporting period|amt
+F|p.war_pref|34|Conversion of warrants into preference shares during the reporting period|amt
+F|p.war_deb|35|Conversion of warrants into debentures during the reporting period|amt
+F|p.war_fc|36|Warrants issued during the reporting period (In foreign currency)|amt
+F|p.war_inr|37|Warrants issued during the reporting period (In Rupees)|amt
+F|p.def_st|38|Default in payment of short-term borrowings and interest thereon|amt
+F|p.def_lt|39|Default in payment of long-term borrowings and interest thereon|amt
+F|p.lease_conv|40|Whether any operating lease has been converted to financial lease or vice-versa|yn|req
+F|p.lease_det|40|Provide details of such conversions|long|if=p.lease_conv:Yes
+F|p.networth|41|Net Worth of the company|amt|neg|net worth
+F|p.pp_holders|42|Number of shareholders to whom shares allotted under private placement during the reporting period|num
+F|p.secured|43|Secured Loan|amt||secured loans
+F|p.gross_ppe|44|Gross Property Plant and Equipment and Intangible Assets|amt||gross block
+F|p.depr|45|Depreciation and amortization|amt
+F|p.misc_exp|46|Miscellaneous expenditure to the extent not written off or adjusted|amt
+F|p.unhedged|47|Unhedged Foreign Exchange Exposure|amt
+S|capital|Share capital
+N|The closing row is worked out as opening plus increases minus decreases.
+M|eq|IV(i)|Equity shares|shares:Number of shares:num,nominal:Total nominal amount:amt,paid:Total paid-up amount:amt,premium:Total premium:amt
+R|eq.open||At the beginning of the year|
+R|eq.public|(a)i|Public Issues|
+R|eq.rights|(a)ii|Rights issue|
+R|eq.bonus|(a)iii|Bonus issue|
+R|eq.private|(a)iv|Private Placement or Preferential allotment|
+R|eq.esop|(a)v|ESOPs|
+R|eq.sweat|(a)vi|Sweat equity shares allotted|
+R|eq.convpref|(a)vii|Conversion of Preference share|
+R|eq.convdeb|(a)viii|Conversion of Debentures|
+R|eq.gdr|(a)ix|GDRs/ADRs|
+R|eq.incoth|(a)x|Others, specify|
+R|eq.inc|(a)|Increase during the year|sum=eq.public+eq.rights+eq.bonus+eq.private+eq.esop+eq.sweat+eq.convpref+eq.convdeb+eq.gdr+eq.incoth
+R|eq.buyback|(b)i|Buy-back of shares|
+R|eq.forfeit|(b)ii|Shares forfeited|
+R|eq.reduce|(b)iii|Reduction of share capital|
+R|eq.decoth|(b)iv|Others, specify|
+R|eq.dec|(b)|Decrease during the year|sum=eq.buyback+eq.forfeit+eq.reduce+eq.decoth
+R|eq.close|(c)|At the end of the year|sum=eq.open+eq.inc-eq.dec
+F|eq.inc_text||Equity: what the other increase is|text
+F|eq.dec_text||Equity: what the other decrease is|text
+M|pr|IV(ii)|Preference shares|shares:Number of shares:num,nominal:Total nominal amount:amt,paid:Total paid-up amount:amt,premium:Total premium:amt
+R|pr.open||At the beginning of the year|
+R|pr.issue|(a)i|Issues of shares|
+R|pr.reissue|(a)ii|Re-issue of forfeited shares|
+R|pr.incoth|(a)iii|Others, specify|
+R|pr.inc|(a)|Increase during the year|sum=pr.issue+pr.reissue+pr.incoth
+R|pr.redeem|(b)i|Redemption of shares|
+R|pr.forfeit|(b)ii|Shares forfeited|
+R|pr.reduce|(b)iii|Reduction of share capital|
+R|pr.decoth|(b)iv|Others, specify|
+R|pr.dec|(b)|Decrease during the year|sum=pr.redeem+pr.forfeit+pr.reduce+pr.decoth
+R|pr.close|(c)|At the end of the year|sum=pr.open+pr.inc-pr.dec
+F|pr.inc_text||Preference: what the other increase is|text
+F|pr.dec_text||Preference: what the other decrease is|text
+H|Cost records and cost audit
+F|cost.rec|VI.1|Whether maintenance of cost records by the company has been mandated|yn
+F|cost.rec_h|VI.1|Central Excise Tariff Act Heading for cost records|text|if=cost.rec:Yes
+F|cost.aud|VI.2|Whether audit of cost records of the company has been mandated|yn
+F|cost.aud_h|VI.2|Central Excise Tariff Act Heading for cost audit|text|if=cost.aud:Yes
+S|pl|Profit and loss
+N|The form splits revenue into domestic and export, and into goods made, goods traded and services.
+H|Revenue from operations
+Y|pl.d_made|(I)|Domestic: sale of goods manufactured|amt|cr;ctx=inc|sale of goods manufactured;sale of products;sale of manufactured goods
+Y|pl.d_traded|(I)|Domestic: sale of goods traded|amt|cr;ctx=inc|sale of goods traded;sale of traded goods;sales of traded goods
+Y|pl.d_service|(I)|Domestic: sale or supply of services|amt|cr;ctx=inc|sale of services;sale or supply of services;income from services
+Y|pl.e_made|(I)|Export: sale of goods manufactured|amt|cr;ctx=inc
+Y|pl.e_traded|(I)|Export: sale of goods traded|amt|cr;ctx=inc|export sales
+Y|pl.e_service|(I)|Export: sale or supply of services|amt|cr;ctx=inc|export of services
+Y|pl.revenue|(I)|Revenue from operations (total)|amt|sum=pl.d_made+pl.d_traded+pl.d_service+pl.e_made+pl.e_traded+pl.e_service|revenue from operations;revenue from operation;revenue from operations net;net sales
+H|Other income
+Y|pl.oi_div|(II)(i)|Dividend income|amt|cr;ctx=inc
+Y|pl.oi_int|(II)(ii)|Interest income|amt|cr;ctx=inc|interest received
+Y|pl.oi_inv|(II)(iii)|Net gain/loss on sale of investments|amt|neg;cr;ctx=inc
+Y|pl.oi_oth|(II)(iv)|Other non-operating income|amt|neg;cr;ctx=inc|other non operating income net of expenses directly attributable to such income
+Y|pl.other_inc|(II)|Other income (total)|amt|sum=pl.oi_div+pl.oi_int+pl.oi_inv+pl.oi_oth|other income;other incomes
+Y|pl.income|(III)|Total income|amt|sum=pl.revenue+pl.other_inc|total income;total revenue
+H|Expenses
+Y|pl.materials|(IV)(a)|Cost of materials consumed|amt|dr;ctx=exp|cost of material consumed
+Y|pl.purchases|(IV)(b)|Purchases of stock in trade|amt|dr;ctx=exp|purchase of stock in trade;purchases
+Y|pl.chg_fg|(IV)(c)|Changes in inventories of finished goods|amt|neg;dr;ctx=exp
+Y|pl.chg_wip|(IV)(c)|Changes in inventories of work-in-progress|amt|neg;dr;ctx=exp
+Y|pl.chg_sit|(IV)(c)|Changes in inventories of stock in trade|amt|neg;dr;ctx=exp
+Y|pl.chg|(IV)(c)|Changes in inventories (total)|amt|sum=pl.chg_fg+pl.chg_wip+pl.chg_sit|changes in inventories;changes in inventories of finished goods work in progress and stock in trade;changes in inventories of finished goods wip and stock in trade
+Y|pl.employee|(IV)(d)|Employee benefit expenses|amt|dr;ctx=exp|employee benefits expense;employee benefits expenses;employee benefit expense
+Y|pl.mgr_rem|(IV)(e)|Managerial remuneration|amt|dr;ctx=exp|directors remuneration;director remuneration
+Y|pl.audit_fee|(IV)(f)|Payment to Auditors|amt|dr;ctx=exp|auditors remuneration;audit fees;audit fee;payment to auditor
+Y|pl.insurance|(IV)(g)|Insurance expenses|amt|dr;ctx=exp|insurance
+Y|pl.power|(IV)(h)|Power and fuel|amt|dr;ctx=exp|electricity expenses;power and fuel expenses
+Y|pl.finance|(IV)(i)|Finance costs|amt|dr;ctx=exp|finance cost;financial costs;finance charges
+Y|pl.depr|(IV)(j)|Depreciation and amortization expenses|amt|dr;ctx=exp|depreciation and amortisation expense;depreciation and amortization expense;depreciation;depreciation and amortisation expenses
+Y|pl.other_exp|(IV)(k)|Other expenses|amt|dr;ctx=exp|other expense
+Y|pl.expenses||Total expenses|amt|sum=pl.materials+pl.purchases+pl.chg+pl.employee+pl.mgr_rem+pl.audit_fee+pl.insurance+pl.power+pl.finance+pl.depr+pl.other_exp|total expenses;total expense
+H|Profit
+Y|pl.pbeet|(V)|Profit before exceptional and extraordinary items and tax|amt|sum=pl.income-pl.expenses|profit before exceptional and extraordinary items and tax;profit loss before exceptional and extraordinary items and tax
+Y|pl.except|(VI)|Exceptional items|amt|neg;dr
+Y|pl.pbet|(VII)|Profit before extraordinary items and tax|amt|sum=pl.pbeet-pl.except|profit before extraordinary items and tax
+Y|pl.extra|(VIII)|Extraordinary items|amt|neg;dr
+Y|pl.pbt|(IX)|Profit before tax|amt|sum=pl.pbet-pl.extra|profit before tax;profit loss before tax
+Y|pl.cur_tax|(X)(i)|Current tax|amt|neg;dr
+Y|pl.def_tax|(X)(ii)|Deferred tax|amt|neg;dr
+Y|pl.pcont|(XI)|Profit/(Loss) for the period from continuing operations|amt|sum=pl.pbt-pl.cur_tax-pl.def_tax|profit for the period from continuing operations
+Y|pl.disc|(XII)|Profit/(Loss) from discontinuing operations|amt|neg
+Y|pl.disc_tax|(XIII)|Tax expense of discontinuing operations|amt|neg
+Y|pl.disc_net|(XIV)|Profit/(Loss) from discontinuing operations (after tax)|amt|sum=pl.disc-pl.disc_tax
+Y|pl.profit|(XV)|Profit/(Loss)|amt|sum=pl.pcont+pl.disc_net|profit for the period;profit loss for the period;profit for the year;profit loss for the year;profit after tax;net profit
+H|Earnings per equity share
+Y|pl.eps_b1|(XVI)(i)|Before extraordinary items: basic|dec|neg|basic;basic eps;earnings per share basic
+Y|pl.eps_d1|(XVI)(ii)|Before extraordinary items: diluted|dec|neg|diluted;diluted eps;earnings per share diluted
+Y|pl.eps_b2|(XVII)(i)|After extraordinary items: basic|dec|neg
+Y|pl.eps_d2|(XVII)(ii)|After extraordinary items: diluted|dec|neg
+S|pldetail|Profit and loss details
+H|A. Earnings in foreign exchange
+Y|fe.goods|A1|Export of goods calculated on FOB basis|amt
+Y|fe.interest|A2|Interest and dividend|amt
+Y|fe.royalty|A3|Royalty|amt
+Y|fe.know|A4|Know-how|amt
+Y|fe.prof|A5|Professional and consultation fees|amt
+Y|fe.other|A6|Other income|amt
+Y|fe.total|A7|Total earning in foreign exchange|amt|sum=fe.goods+fe.interest+fe.royalty+fe.know+fe.prof+fe.other
+H|B. Expenditure in foreign exchange
+Y|fx.raw|B1(i)|Import of goods on CIF basis: raw material|amt
+Y|fx.comp|B1(ii)|Import of goods on CIF basis: component and spare parts|amt
+Y|fx.cap|B1(iii)|Import of goods on CIF basis: capital goods|amt
+Y|fx.royalty|B2|Expenditure on account of royalty|amt
+Y|fx.know|B2|Expenditure on account of know-how|amt
+Y|fx.prof|B2|Expenditure on account of professional and consultation fees|amt
+Y|fx.interest|B2|Expenditure on account of interest|amt
+Y|fx.other|B2|Expenditure on account of other matters|amt
+Y|fx.dividend|B2|Dividend paid|amt
+Y|fx.total|B3|Total expenditure in foreign exchange|amt|sum=fx.raw+fx.comp+fx.cap+fx.royalty+fx.know+fx.prof+fx.interest+fx.other+fx.dividend
+H|Other figures for the year
+F|q.dividend|III.1|Proposed Dividend|amt
+F|q.div_pct|III.1|Proposed Dividend, per cent|pct
+F|q.eps_b|III.2(a)|Earnings per share: basic|dec|neg
+F|q.eps_d|III.2(b)|Earnings per share: diluted|dec|neg
+F|q.inc_fc|III.3|Income in foreign currency|amt
+F|q.exp_fc|III.4|Expenditure in foreign currency|amt
+F|q.subsidy|III.5|Revenue subsidies or grants received from government authority(ies)|amt
+F|q.rent|III.6|Rent paid|amt
+F|q.stores|III.7|Consumption of stores and spare parts|amt
+F|q.rpt|III.8|Gross value of the transaction with the related parties as per AS-18 (if applicable)|amt
+F|q.rpt_bad|III.9|Bad debts of related parties as per AS-18 (if applicable)|amt
+F|q.s182|III.10|Contribution made under sub-section (3) of section 182|amt
+H|Principal products or services
+F|prod.count|IV|Total number of product or service categories|num|
+G|prod|IV|Product or service categories|5|code:Code (4 digit):text,desc:Description:text,turn:Turnover:amt,code8:Top product code (8 digit):text,desc8:Top product:text,turn8:Its turnover:amt
+S|misc|Related parties, CSR, audit
+F|rp.any|III.1|Whether any transactions entered with related party?|yn|req
+H|Comptroller and Auditor-General of India
+F|cag.comment|I(a)|Government company: whether CAG of India has commented upon or supplemented the audit report|yna
+G|cag|I(b)|CAG comments|2|text:Comment or supplement received:text,reply:Board of Directors' reply:text
+F|cag.supp|I(c)|Whether CAG of India has conducted supplementary or test audit under section 143|yn|if=cag.comment:Yes
+H|Corporate Social Responsibility
+F|csr.app|V.1|CSR applicability pursuant to|opt|req;opt=Section 135/Report for unspent CSR amount/Not applicable
+H|Secretarial audit
+F|sa.app|VI.1|Whether the Secretarial Audit is applicable|yn|req
+F|sa.qual|VI.2|Whether secretarial audit report has been qualified or has any observation or other remarks|yn|if=sa.app:Yes
+F|sa.count|VI.3|Number of observations made|num|if=sa.qual:Yes
+F|sa.details|VI.4|Details of secretarial qualifications, observations or other remarks|long|if=sa.qual:Yes
+F|sa.cat|VI.5(a)|Category of secretarial auditor|opt|opt=Individual/Secretarial auditor's firm;if=sa.app:Yes
+F|sa.firm|VI.5(b)|Name of secretarial audit firm|text
+F|sa.reg|VI.5(c)|Firms registration number of secretarial audit firm|text
+F|sa.mem|VI.5(d)|Membership number of secretarial auditor|text|if=sa.app:Yes
+F|sa.cop|VI.5(e)|Certificate of practice number of secretarial auditor|text|if=sa.app:Yes
+F|sa.addr|VI.5(f)|Address of secretarial auditor|long
+F|sa.pan|VI.5(g)|Permanent account number of secretarial auditor or secretarial firm|text
+F|sa.date|VI.5(h)|Date of signing secretarial audit report|date|if=sa.app:Yes
+H|Declaration
+F|dec.res_no||Board resolution number|text|req
+F|dec.res_date||Board resolution date|date|req
+F|dec.role||Designation of the person signing the form|opt|req;opt=Director/Manager/Secretary/CEO/CFO/Interim Resolution Professional (IRP)/Resolution Professional (RP)/Liquidator
+F|dec.id||DIN, PAN or membership number of the person signing|text|req
+F|dec.pro||Certifying professional|opt|opt=Chartered accountant (in whole-time practice)/Cost accountant (in whole-time practice)/Company secretary (in whole-time practice)
+F|dec.pro_type||Whether associate or fellow|opt|opt=Associate/Fellow
+F|dec.pro_mem||Membership number of the professional|text
+F|dec.pro_cop||Certificate of practice number|text

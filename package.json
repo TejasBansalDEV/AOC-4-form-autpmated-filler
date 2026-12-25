@@ -1,0 +1,9 @@
+{
+  "name": "aoc4-filler",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1",
+    "test": "powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Test"
+  }
+}

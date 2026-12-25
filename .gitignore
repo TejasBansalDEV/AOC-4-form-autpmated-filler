@@ -1,0 +1,14 @@
+obj/
+AOC4-Data/
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.pdf
+*.zip
+*.xml
+*.jpg
+*.jpeg
+*.png
+*.json
+!package.json
