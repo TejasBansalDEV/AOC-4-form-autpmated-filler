@@ -65,6 +65,7 @@ Wait-All $jobs
 if ($Test) {
     # Side by side is quicker, but not when the computer is short of memory.
     $free = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB
-    $groups = if ($free -gt 1500) { , @('x86', 'x64') } else { @('x86'), @('x64') }
-    foreach ($group in $groups) { Wait-All @($group | ForEach-Object { Start-Quiet "test-$_" "$out\tests-$_.exe" "`"$root`" $_" }) }
+    $all = 'x86', 'x64'
+    if ($free -gt 1500) { Wait-All @($all | ForEach-Object { Start-Quiet "test-$_" "$out\tests-$_.exe" "`"$root`" $_" }) }
+    else { foreach ($bits in $all) { Wait-All @(Start-Quiet "test-$bits" "$out\tests-$bits.exe" "`"$root`" $bits") } }
 }

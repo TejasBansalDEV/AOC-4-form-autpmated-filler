@@ -398,9 +398,9 @@ dec.res_no=5|dec.res_date=01/09/2026|dec.role=Director|dec.id=01234567|dec.pro=C
             Filing f = Sample();
             XBook book = XBook.Read(blank);
             // Processor time, so that other programs keeping the computer busy do not matter.
-            TimeSpan before = Process.GetCurrentProcess().TotalProcessorTime;
+            TimeSpan start = Process.GetCurrentProcess().TotalProcessorTime;
             var places = Template.Suggest(book, f, new Dictionary<string, string>());
-            double used = (Process.GetCurrentProcess().TotalProcessorTime - before).TotalMilliseconds;
+            double used = (Process.GetCurrentProcess().TotalProcessorTime - start).TotalMilliseconds;
             Is(used < 4000, true, "matching a form is quick, took " + used + " ms");
             FillResult r = Template.Fill(blank, done, places);
             Is(File.ReadAllBytes(blank).SequenceEqual(before), true, "the blank file is not changed");
