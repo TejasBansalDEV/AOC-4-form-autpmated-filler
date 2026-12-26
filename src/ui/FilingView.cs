@@ -18,28 +18,86 @@ namespace Aoc4
         readonly Shell shell;
         public readonly Filing Filing;
         readonly ScrollViewer body = new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
-        readonly StackPanel nav = new StackPanel { Margin = new Thickness(8, 14, 8, 14) };
-        readonly TextBlock company, year;
+        readonly StackPanel nav = new StackPanel { Margin = new Thickness(8, 12, 8, 12) };
+        readonly Border side;
+        readonly TextBlock company = Ui.Text("", 18, "Ink", true), about = Ui.Text("", 12, "Muted"), parts = Ui.Text("", 12, "Muted");
+        readonly StackPanel steps = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        readonly Border progress = new Border { Width = 130 };
         readonly Dictionary<string, TextBlock> totals = new Dictionary<string, TextBlock>();
         readonly Dictionary<string, Control> inputs = new Dictionary<string, Control>();
+        static readonly Dictionary<string, string> Icons = new Dictionary<string, string>
+        {
+            { "import", "\uE896" }, { "company", "\uE825" }, { "people", "\uE716" }, { "other", "\uE82D" }, { "bs", "\uE8EF" }, { "breakup", "\uEB05" }, { "bsparam", "\uE9F9" }, { "capital", "\uE8C7" },
+            { "pl", "\uE9D2" }, { "pldetail", "\uE8FD" }, { "misc", "\uE902" }, { "check", "\uE73E" }, { "fill", "\uE765" }
+        };
         List<Issue> issues = new List<Issue>();
         string page = "";
+        bool small;
         public FoundSet Pending;
 
         public FilingView(Shell shell, Filing f)
         {
             this.shell = shell;
             Filing = f;
-            company = Ui.Text("", 14, "Ink", true);
-            year = Ui.Text("", 12, "Muted");
-            var side = new Border { Width = 236, Background = Ui.Brush("Side"), BorderBrush = Ui.Brush("Hair"), BorderThickness = new Thickness(0, 0, 1, 0), Child = new ScrollViewer { Content = nav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false } };
+            var head = new DockPanel { Margin = new Thickness(20, 10, 16, 10) };
+            SetDock(steps, Dock.Right);
+            head.Children.Add(steps);
+            var done = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(16, 0, 20, 0) };
+            done.Children.Add(parts);
+            done.Children.Add(progress.At(0, 5, 0, 0));
+            SetDock(done, Dock.Right);
+            head.Children.Add(done);
+            var name = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            company.TextWrapping = TextWrapping.NoWrap;
+            company.TextTrimming = TextTrimming.CharacterEllipsis;
+            name.Children.Add(company);
+            name.Children.Add(about);
+            head.Children.Add(name);
+            var top = new Border { Background = Ui.Brush("Paper"), BorderBrush = Ui.Brush("Hair"), BorderThickness = new Thickness(0, 0, 0, 1), Child = head };
+            SetDock(top, Dock.Top);
+            Children.Add(top);
+            side = new Border { Width = 250, Background = Ui.Brush("Paper"), BorderBrush = Ui.Brush("Hair"), BorderThickness = new Thickness(0, 0, 1, 0), Child = new ScrollViewer { Content = nav, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false } };
             SetDock(side, Dock.Left);
             Children.Add(side);
             Children.Add(body);
+            SizeChanged += (s, e) => Fit(e.NewSize.Width < 980);
+            AllowDrop = true;
+            PreviewDragOver += (s, e) =>
+            {
+                if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+                e.Effects = nav.IsEnabled ? DragDropEffects.Copy : DragDropEffects.None;
+                e.Handled = true;
+            };
+            PreviewDrop += (s, e) =>
+            {
+                var files = e.Data.GetData(DataFormats.FileDrop) as string[];
+                if (files == null) return;
+                e.Handled = true;
+                if (nav.IsEnabled) Dispatcher.BeginInvoke(new Action(() => LoadFile(files[0])));
+            };
             Go("import");
         }
 
         public void Save() { shell.Store.Save(Filing); }
+
+        /// <summary>In a narrow window the menu shows only its icons.</summary>
+        void Fit(bool narrow)
+        {
+            if (narrow == small) return;
+            small = narrow;
+            side.Width = small ? 62 : 250;
+            Navigation();
+        }
+
+        /// <summary>Continues where another view of the same filing was.</summary>
+        public void TakeOver(FilingView old)
+        {
+            Pending = old.Pending;
+            template = old.template;
+            templatePath = old.templatePath;
+            places = old.places;
+            Go(old.page);
+        }
 
         public void Go(string id)
         {
@@ -47,8 +105,7 @@ namespace Aoc4
             totals.Clear();
             inputs.Clear();
             Panel content = id == "import" ? ImportPage() : id == "check" ? CheckPage() : id == "fill" ? FillPage() : SectionPage(Form.Sections.First(s => s.Id == id));
-            content.Margin = new Thickness(28, 24, 28, 32);
-            body.Content = content;
+            body.Content = new Border { Background = Ui.Brush("Paper"), BorderBrush = Ui.Brush("Hair"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14), Margin = new Thickness(20), Padding = new Thickness(24, 20, 24, 24), MaxWidth = 1060, VerticalAlignment = VerticalAlignment.Top, Child = content };
             body.ScrollToTop();
             Refresh();
         }
@@ -57,44 +114,86 @@ namespace Aoc4
         {
             issues = Check.Run(Filing);
             company.Text = Filing.Company;
-            year.Text = Filing.Year + "  \u00b7  " + Filing.Status;
-            shell.Title = Filing.Company + " - AOC-4 Filler";
+            about.Text = Filing.Year + (Filing.Get("co.cin").Length > 0 ? "  \u00b7  " + Filing.Get("co.cin") : "");
+            shell.Heading(Filing.Company);
+            int all = Form.Sections.Count, done = Form.Sections.Count(s => !issues.Any(i => i.Error && i.Section == s));
+            parts.Text = done + " of " + all + " parts ready";
+            progress.Child = Ui.Bar(done, all);
             foreach (var t in totals) { decimal? v = Filing.Amount(t.Key); t.Value.Text = v.HasValue ? Num.Show(v.Value) : "0"; }
             foreach (var i in inputs)
             {
                 bool bad = Filing.Get(i.Key).Length > 0 && issues.Any(x => x.Error && x.Key == i.Key);
                 i.Value.BorderBrush = Ui.Brush(bad ? "Bad" : "Edge");
             }
+            Steps();
             Navigation();
+        }
+
+        void Steps()
+        {
+            steps.Children.Clear();
+            int now = Array.IndexOf(Filing.Statuses, Filing.Status);
+            for (int i = 0; i < Filing.Statuses.Length; i++)
+            {
+                string status = Filing.Statuses[i];
+                const double w = 88, h = 30, point = 10;
+                var g = new Grid { Width = w, Height = h };
+                g.Children.Add(new System.Windows.Shapes.Polygon
+                {
+                    Fill = Ui.Brush(i == now ? "Action" : i < now ? "Tint" : "Side"), Stroke = Ui.Brush(i == now ? "Action" : "Edge"), StrokeThickness = 1,
+                    Points = new PointCollection(new[] { new Point(0.5, 0.5), new Point(w - point, 0.5), new Point(w - 0.5, h / 2), new Point(w - point, h - 0.5), new Point(0.5, h - 0.5), new Point(i == 0 ? 0.5 : point, h / 2) })
+                });
+                var t = new TextBlock { Text = status, FontSize = 12, FontWeight = i == now ? FontWeights.Bold : FontWeights.Normal, Foreground = i == now ? Brushes.White : Ui.Brush("Ink"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                g.Children.Add(t.At(i == 0 ? 0 : 6, 0, 4, 0));
+                var b = Ui.Button("", () => SetStatus(status), "Plain");
+                b.Content = g;
+                b.Padding = new Thickness(0);
+                b.ToolTip = i == now ? "This filing is marked " + status : "Mark as " + status;
+                steps.Children.Add(b.Named(i == now ? "Status: " + status : "Mark as " + status).At(i == 0 ? 0 : -9, 0, 0, 0));
+            }
+        }
+
+        public void SetStatus(string next)
+        {
+            if (next == Filing.Status) return;
+            if (next != "Draft" && Check.Run(Filing).Any(i => i.Error) && !Ui.Ask("Some things still have to be fixed. Mark it " + next + " anyway?")) return;
+            Filing.Status = next;
+            Save();
+            Refresh();
         }
 
         void Navigation()
         {
             nav.Children.Clear();
-            nav.Children.Add(Ui.Button("\u2190 Companies", shell.Home, "Plain"));
-            nav.Children.Add(company.At(9, 10, 8, 0));
-            nav.Children.Add(year.At(9, 2, 8, 12));
-            NavItem("import", "Import figures", 0);
-            nav.Children.Add(Ui.Text("Form", 12, "Muted").At(9, 12, 0, 4));
-            foreach (Section s in Form.Sections) NavItem(s.Id, s.Title, issues.Count(i => i.Error && i.Section == s));
-            nav.Children.Add(Ui.Text("Finish", 12, "Muted").At(9, 12, 0, 4));
-            NavItem("check", "Check", 0);
-            NavItem("fill", "Fill the form", 0);
+            int n = 0;
+            NavItem("import", "Import figures", 0, n++, false);
+            Group("Form");
+            foreach (Section s in Form.Sections) { int bad = issues.Count(i => i.Error && i.Section == s); NavItem(s.Id, s.Title, bad, n++, bad == 0); }
+            Group("Finish");
+            NavItem("check", "Check", 0, 6, false);
+            NavItem("fill", "Fill the form", 0, 3, false);
         }
 
-        void NavItem(string id, string title, int errors)
+        void Group(string title)
+        {
+            nav.Children.Add(small ? (UIElement)new Border { Height = 1, Background = Ui.Brush("Hair"), Margin = new Thickness(6, 8, 6, 8) } : Ui.Text(title, 12, "Muted", true).At(10, 12, 0, 4));
+        }
+
+        void NavItem(string id, string title, int errors, int paint, bool ready)
         {
             var g = new DockPanel();
-            if (errors > 0)
+            g.Children.Add(Ui.Chip(Icons[id], paint, 26).At(0, 0, small ? 0 : 10, 0));
+            if (!small && (errors > 0 || ready))
             {
-                var n = Ui.Text(errors.ToString(), 12, "Bad");
+                FrameworkElement n = errors > 0 ? (FrameworkElement)Ui.Pill(errors.ToString(), "Bad", "BadTint") : Ui.Icon("\uE73E", 12, Ui.Brush("Accent"));
                 SetDock(n, Dock.Right);
                 g.Children.Add(n);
             }
-            g.Children.Add(Ui.Text(title, 13, "Ink", id == page));
+            if (!small) g.Children.Add(Ui.Text(title, 13, "Ink", id == page));
             var b = Ui.Button("", () => { Save(); Go(id); }, "Plain");
             b.Content = g;
             b.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            b.ToolTip = small ? title + (errors > 0 ? ", " + errors + " to fix" : "") : null;
             if (id == page) b.Background = Ui.Brush("Tint");
             nav.Children.Add(b.Named(errors > 0 ? title + ", " + errors + " to fix" : title));
         }
@@ -103,8 +202,8 @@ namespace Aoc4
 
         Panel SectionPage(Section s)
         {
-            var p = new StackPanel { MaxWidth = 900 };
-            p.Children.Add(Ui.Text(s.Title, 20, "Ink", true).At(0, 0, 0, 10));
+            var p = new StackPanel();
+            p.Children.Add(Ui.Text(s.Title, 22, "Ink", true).At(0, 0, 0, 10));
             string columns = null;
             foreach (Item item in s.Items)
             {
@@ -131,7 +230,7 @@ namespace Aoc4
             col(64, false);
             if (header)
             {
-                for (int i = 0; i < r.Cols.Count; i++) { var t = Ui.Text(r.Cols[i].Label, 12, "Muted"); if (!numbered) t.HorizontalAlignment = HorizontalAlignment.Right; put(t.At(4, 0, 8, 0), i + 2); }
+                for (int i = 0; i < r.Cols.Count; i++) { var t = Ui.Text(r.Cols[i].Label, 12, "Muted"); if (!numbered) { t.HorizontalAlignment = HorizontalAlignment.Right; t.TextAlignment = TextAlignment.Right; } put(t.At(4, 0, 8, 0), i + 2); }
                 return g;
             }
             put(Ui.Text(r.No, 12, "Muted"), 0);
@@ -235,18 +334,29 @@ namespace Aoc4
         Panel ImportPage()
         {
             var p = new StackPanel();
-            p.Children.Add(Ui.Text("Import figures", 20, "Ink", true).At(0, 0, 0, 6));
+            p.Children.Add(Ui.Text("Import figures", 22, "Ink", true).At(0, 0, 0, 6));
             p.Children.Add(Ui.Text("Bring in the balance sheet and profit and loss. You check every match before anything is used.", 13, "Muted").At(0, 0, 0, 14));
-            p.Children.Add(Ui.Line(Ui.Button("Excel, CSV or PDF file", PickFile, Pending == null ? "Primary" : null), Ui.Button("TallyPrime", AskTally), Ui.Button("Type it in", () => Go("company"))));
-            if (Pending != null) Results(p, Pending);
+            if (Pending != null)
+            {
+                p.Children.Add(Ui.Line(Ui.Button("Excel, CSV or PDF file", PickFile), Ui.Button("TallyPrime", AskTally), Ui.Button("Type it in", () => Go("company"))));
+                Results(p, Pending);
+                return p;
+            }
+            var tiles = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3, Margin = new Thickness(-6, 0, -6, 0) };
+            tiles.Children.Add(Ui.Tile("\uE8E5", 6, "Excel, CSV or PDF", "Scans work too. You can also drop a file anywhere in this window.", PickFile).At(6, 6, 6, 6));
+            tiles.Children.Add(Ui.Tile("\uE895", 1, "TallyPrime", "Reads the balances of the company that is open. Nothing in Tally is changed.", AskTally).At(6, 6, 6, 6));
+            tiles.Children.Add(Ui.Tile("\uE70F", 5, "Type it in", "Go through the form page by page.", () => Go("company")).At(6, 6, 6, 6));
+            p.Children.Add(tiles);
             return p;
         }
 
         void PickFile()
         {
             var d = new Microsoft.Win32.OpenFileDialog { Filter = "Accounts (*.xlsx;*.xlsm;*.csv;*.pdf)|*.xlsx;*.xlsm;*.csv;*.pdf" };
-            if (d.ShowDialog(shell) == true) Load(() => Extract.File(d.FileName), "Reading " + Path.GetFileName(d.FileName) + "\u2026");
+            if (d.ShowDialog(shell) == true) LoadFile(d.FileName);
         }
+
+        void LoadFile(string path) { Load(() => Extract.File(path), "Reading " + Path.GetFileName(path) + "\u2026"); }
 
         async void Load(Func<FoundSet> work, string message)
         {
@@ -283,7 +393,7 @@ namespace Aoc4
             p.Children.Add(name.At(0, 4, 0, 12));
             p.Children.Add(Ui.Text("Address"));
             p.Children.Add(address.At(0, 4, 0, 16));
-            var w = new Window { Title = "TallyPrime", Owner = shell, Content = p, Width = 360, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, FontFamily = shell.FontFamily, FontSize = 13, Background = Brushes.White };
+            var w = new Window { Title = "TallyPrime", Owner = shell, Content = p, Width = 360, SizeToContent = SizeToContent.Height, ResizeMode = ResizeMode.NoResize, WindowStartupLocation = WindowStartupLocation.CenterOwner, FontFamily = shell.FontFamily, FontSize = 13, Background = Ui.Brush("Paper"), Foreground = Ui.Brush("Ink") };
             var ok = Ui.Button("Read balances", () => w.DialogResult = true, "Primary");
             ok.IsDefault = true;
             p.Children.Add(ok);
@@ -296,7 +406,7 @@ namespace Aoc4
         void Results(Panel p, FoundSet set)
         {
             foreach (string n in set.Notes)
-                p.Children.Add(new Border { Background = Ui.Brush("WarnTint"), CornerRadius = new CornerRadius(5), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 14, 0, 0), Child = Ui.Text(n, 13, "Warn") });
+                p.Children.Add(Ui.Banner(n, "Warn", "WarnTint").At(0, 14, 0, 0));
             var unit = new ComboBox { Width = 120 }.Named("Figures are in");
             foreach (string u in UnitNames) unit.Items.Add(u);
             unit.SelectedIndex = Math.Max(0, Array.IndexOf(UnitValues, set.Unit));
@@ -341,11 +451,12 @@ namespace Aoc4
 
         Panel CheckPage()
         {
-            var p = new StackPanel { MaxWidth = 900, HorizontalAlignment = HorizontalAlignment.Left };
-            p.Children.Add(Ui.Text("Check", 20, "Ink", true).At(0, 0, 0, 6));
+            var p = new StackPanel();
+            p.Children.Add(Ui.Text("Check", 22, "Ink", true).At(0, 0, 0, 6));
             issues = Check.Run(Filing);
             int errors = issues.Count(i => i.Error), notes = issues.Count - errors;
-            p.Children.Add(Ui.Text(errors == 0 ? "Nothing has to be fixed." : errors + (errors == 1 ? " thing has" : " things have") + " to be fixed before the form is ready.", 14, errors == 0 ? "Accent" : "Bad").At(0, 0, 0, 10));
+            p.Children.Add(Ui.Banner(errors == 0 ? "All clear. Nothing has to be fixed." : errors + (errors == 1 ? " thing has" : " things have") + " to be fixed before the form is ready.", errors == 0 ? "Accent" : "Bad", errors == 0 ? "Tint" : "BadTint").At(0, 6, 0, 12));
+            if (errors == 0) p.Children.Add(Ui.Line(Ui.Button("Fill the form", () => Go("fill"), "Primary")).At(0, 0, 0, 8));
             int blanks = Blanks().Count;
             if (blanks > 0)
                 p.Children.Add(Ui.Line(Ui.Button("Put 0 in " + blanks + " empty amount boxes", Zeroes)).At(0, 0, 0, 8));
@@ -398,12 +509,16 @@ namespace Aoc4
         {
             var p = new StackPanel();
             int errors = Check.Run(Filing).Count(i => i.Error);
-            p.Children.Add(Ui.Text("Fill the form", 20, "Ink", true).At(0, 0, 0, 6));
+            p.Children.Add(Ui.Text("Fill the form", 22, "Ink", true).At(0, 0, 0, 6));
             if (errors > 0) p.Children.Add(Ui.Line(Ui.Text(errors + (errors == 1 ? " thing still has" : " things still have") + " to be fixed. Files saved now are marked DRAFT.", 13, "Bad"), Ui.Button("See them", () => Go("check"), "Plain")).At(0, 0, 0, 4));
 
             p.Children.Add(Ui.Text("Type into the MCA website", 15, "Ink", true).At(0, 16, 0, 4));
             p.Children.Add(Ui.Text("A small helper stays on top of your browser. Click a field, press F8, and it types the value and moves to the next one. It leaves out what the website fills by itself.", 13, "Muted").At(0, 0, 0, 10));
             p.Children.Add(Ui.Line(Ui.Button("Open website helper", () => new CopyHelper(shell, Filing).Show(), "Primary"), Ui.Button("Save all values as Excel", SaveSheet)));
+
+            p.Children.Add(Ui.Text("Print or share for checking", 15, "Ink", true).At(0, 26, 0, 4));
+            p.Children.Add(Ui.Text("Every field with its value, in the order and numbering of the form. It is a copy to read through, not a form to submit.", 13, "Muted").At(0, 0, 0, 10));
+            p.Children.Add(Ui.Line(Ui.Button("Save filled copy as PDF", SavePaper)));
 
             p.Children.Add(Ui.Text("Fill an MCA Excel file", 15, "Ink", true).At(0, 26, 0, 4));
             p.Children.Add(Ui.Text("For the Excel files that the MCA website gives you to fill offline. The blank file is never changed.", 13, "Muted").At(0, 0, 0, 10));
@@ -417,21 +532,11 @@ namespace Aoc4
             DateTime? due = Check.DueDate(Filing, out why);
             if (due.HasValue) p.Children.Add(Ui.Text("Normal last date: " + Dates.Show(due.Value) + " (" + why + "). After that the late fee is Rs 100 a day, unless MCA has announced relief.", 13, due < DateTime.Today && Filing.Status != "Filed" ? "Bad" : "Ink").At(0, 6, 0, 0));
 
-            p.Children.Add(Ui.Text("Progress", 15, "Ink", true).At(0, 26, 0, 8));
-            var status = new ComboBox { Width = 130, ItemsSource = Filing.Statuses, SelectedItem = Filing.Status }.Named("Status");
+            p.Children.Add(Ui.Text("After you submit", 15, "Ink", true).At(0, 26, 0, 8));
             var srn = new TextBox { Width = 180, Text = Filing.Srn }.Named("SRN");
             srn.TextChanged += (s, e) => Filing.Srn = srn.Text.Trim();
             srn.LostKeyboardFocus += (s, e) => Save();
-            status.SelectionChanged += (s, e) =>
-            {
-                string next = (string)status.SelectedItem;
-                if (next == Filing.Status) return;
-                if (next != "Draft" && Check.Run(Filing).Any(i => i.Error) && !Ui.Ask("Some things still have to be fixed. Mark it " + next + " anyway?")) { status.SelectedItem = Filing.Status; return; }
-                Filing.Status = next;
-                Save();
-                Refresh();
-            };
-            p.Children.Add(Ui.Line(Ui.Text("Status", 13, "Muted"), status, Ui.Text("SRN", 13, "Muted").At(12, 0, 8, 0), srn));
+            p.Children.Add(Ui.Line(Ui.Text("SRN from the website", 13, "Muted"), srn, Ui.Text("Then choose Uploaded or Filed at the top.", 13, "Muted")));
             p.Children.Add(Ui.Line(Ui.Button("Start next year", NextYear), Ui.Button("Remove this filing", Remove, "Plain")).At(0, 26, 0, 0));
             return p;
         }
@@ -459,7 +564,7 @@ namespace Aoc4
             int missing = places.Count(x => x.Value.Length > 0 && x.Cell.Length == 0);
             string say = known ? "You have used this layout before, so your cells were remembered." : "This layout is new. Look at every cell below before you fill it. Your corrections are remembered.";
             if (missing > 0) say += " " + missing + (missing == 1 ? " value has" : " values have") + " no cell yet.";
-            p.Children.Add(new Border { Background = Ui.Brush(known && missing == 0 ? "Tint" : "WarnTint"), CornerRadius = new CornerRadius(5), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 12, 0, 10), Child = Ui.Text(say, 13, known && missing == 0 ? "Ink" : "Warn") });
+            p.Children.Add(Ui.Banner(say, known && missing == 0 ? "Ink" : "Warn", known && missing == 0 ? "Tint" : "WarnTint").At(0, 12, 0, 10));
             var view = new DataGrid { ItemsSource = places.Where(x => x.Value.Length > 0).ToList(), MaxHeight = 330 };
             view.Columns.Add(new DataGridTextColumn { Header = "Form field", Binding = new Binding("Label"), IsReadOnly = true, Width = new DataGridLength(3, DataGridLengthUnitType.Star) });
             view.Columns.Add(new DataGridTextColumn { Header = "Value", Binding = new Binding("Value"), IsReadOnly = true, Width = new DataGridLength(1.5, DataGridLengthUnitType.Star) });
@@ -493,6 +598,13 @@ namespace Aoc4
             var d = new Microsoft.Win32.SaveFileDialog { Filter = "Excel (*.xlsx)|*.xlsx", FileName = Mark() + Template.FileName(Filing, " values.xlsx") };
             if (d.ShowDialog(shell) != true) return;
             try { Template.CopySheet(d.FileName, Filing); } catch (Exception e) { Ui.Problem(e); }
+        }
+
+        void SavePaper()
+        {
+            var d = new Microsoft.Win32.SaveFileDialog { Filter = "PDF (*.pdf)|*.pdf", FileName = Mark() + Template.FileName(Filing, ".pdf") };
+            if (d.ShowDialog(shell) != true) return;
+            try { Paper.Save(d.FileName, Filing, Mark().Length > 0); } catch (Exception e) { Ui.Problem(e); }
         }
 
         void NextYear()
@@ -535,7 +647,7 @@ namespace Aoc4
             FontFamily = owner.FontFamily;
             FontSize = 13;
             Foreground = Ui.Brush("Ink");
-            Background = Brushes.White;
+            Background = Ui.Brush("Paper");
             UseLayoutRounding = true;
             Left = SystemParameters.WorkArea.Right - 450;
             Top = SystemParameters.WorkArea.Bottom - 330;

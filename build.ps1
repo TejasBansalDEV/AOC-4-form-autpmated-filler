@@ -63,5 +63,8 @@ if ($Test) {
 Wait-All $jobs
 "Built $exe ($([math]::Round((Get-Item $exe).Length / 1MB, 1)) MB)"
 if ($Test) {
-    Wait-All @('x86', 'x64' | ForEach-Object { Start-Quiet "test-$_" "$out\tests-$_.exe" "`"$root`" $_" })
+    # Side by side is quicker, but not when the computer is short of memory.
+    $free = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB
+    $groups = if ($free -gt 1500) { , @('x86', 'x64') } else { @('x86'), @('x64') }
+    foreach ($group in $groups) { Wait-All @($group | ForEach-Object { Start-Quiet "test-$_" "$out\tests-$_.exe" "`"$root`" $_" }) }
 }

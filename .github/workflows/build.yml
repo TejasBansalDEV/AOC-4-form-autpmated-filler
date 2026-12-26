@@ -7,7 +7,26 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: npm test
+      - name: Open the program that is shipped
+        shell: powershell
+        run: |
+          $env:AOC4_DATA = "$env:RUNNER_TEMP\aoc4-data"
+          $p = Start-Process dist\AOC4-Filler.exe -PassThru
+          for ($i = 0; $i -lt 60 -and $p.MainWindowTitle -ne 'AOC-4 Filler'; $i++) { Start-Sleep -Milliseconds 500; $p.Refresh() }
+          if ($p.HasExited -or $p.MainWindowTitle -ne 'AOC-4 Filler') { '::error::The program did not open.'; exit 1 }
+          Start-Sleep 1
+          $null = $p.CloseMainWindow()
+          if (-not $p.WaitForExit(10000)) { '::error::The program did not close.'; exit 1 }
+          "::notice::The program opened and closed."
+      - name: Run npm test
+        run: npm test
+      - name: Show results
+        if: always()
+        shell: powershell
+        run: |
+          Get-Content obj\test-*.log -Encoding utf8 | Where-Object { $_ -match 'checks passed|skipped' } | ForEach-Object { "::notice::$_" }
+          $bad = Get-Content obj\*.log -Encoding utf8 | Select-String 'FAIL|error CS' -Context 0, 2 | Select-Object -First 8
+          foreach ($b in $bad) { "::error::" + (($b.Line, $b.Context.PostContext) -join ' ' -replace '\s+', ' ') }
       - uses: actions/upload-artifact@v4
         with:
           name: AOC4-Filler

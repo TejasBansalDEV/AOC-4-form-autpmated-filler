@@ -212,6 +212,17 @@ namespace Aoc4
         public Dictionary<string, string> Template(string id) { return LoadMap("templates", id); }
         public void SaveTemplate(string id, Dictionary<string, string> map) { SaveMap("templates", id, map); }
 
+        /// <summary>Whether the user chose the dark look.</summary>
+        public bool Dark
+        {
+            get { return File.Exists(Path.Combine(Root, "dark.txt")); }
+            set
+            {
+                string mark = Path.Combine(Root, "dark.txt");
+                if (value) File.WriteAllText(mark, "The dark look is on."); else File.Delete(mark);
+            }
+        }
+
         public void Backup(string zipPath)
         {
             string tmp = zipPath + ".tmp";

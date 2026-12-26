@@ -42,7 +42,7 @@ namespace Aoc4
             {
                 { "form definition", Definition }, { "numbers and dates", Numbers }, { "valid filing", Valid }, { "checks catch mistakes", Mistakes }, { "due dates", DueDates },
                 { "next year", NextYear }, { "storage and backup", Storage }, { "excel import", ExcelImport }, { "trial balance import", TrialBalance }, { "pdf import", PdfImport }, { "scan import", ScanImport }, { "lost decimal point", LostPoint }, { "typing", () => Is(Keys.InputSize, IntPtr.Size == 4 ? 28 : 40, "size Windows expects for typed keys") },
-                { "tally import", TallyImport }, { "fill excel", FillExcel }, { "website list", Website }, { "no private files in git", Privacy }, { "screens", () => Screens.Run(Path.Combine(root, "obj", "screens-" + args[1]), Sample(), work, Is) }
+                { "tally import", TallyImport }, { "fill excel", FillExcel }, { "website list", Website }, { "printed copy", Printed }, { "no private files in git", Privacy }, { "screens", () => Screens.Run(Path.Combine(root, "obj", "screens-" + args[1]), Sample(), work, Is) }
             };
             foreach (var t in all)
             {
@@ -397,9 +397,11 @@ dec.res_no=5|dec.res_date=01/09/2026|dec.role=Director|dec.id=01234567|dec.pro=C
             byte[] before = File.ReadAllBytes(blank);
             Filing f = Sample();
             XBook book = XBook.Read(blank);
-            var clock = Stopwatch.StartNew();
+            // Processor time, so that other programs keeping the computer busy do not matter.
+            TimeSpan before = Process.GetCurrentProcess().TotalProcessorTime;
             var places = Template.Suggest(book, f, new Dictionary<string, string>());
-            Is(clock.ElapsedMilliseconds < 4000, true, "matching a form is quick, took " + clock.ElapsedMilliseconds + " ms");
+            double used = (Process.GetCurrentProcess().TotalProcessorTime - before).TotalMilliseconds;
+            Is(used < 4000, true, "matching a form is quick, took " + used + " ms");
             FillResult r = Template.Fill(blank, done, places);
             Is(File.ReadAllBytes(blank).SequenceEqual(before), true, "the blank file is not changed");
             XSheet sheet = XBook.Read(done).Sheets[0];
@@ -433,6 +435,29 @@ dec.res_no=5|dec.res_date=01/09/2026|dec.role=Director|dec.id=01234567|dec.pro=C
             Is(list.Any(i => i.Key.Contains("Name of the company") || i.Key.Contains("Entry 1 (name)")), false, "fields the website fills are left out");
             Is(list.First().Value, "U62010DL2018PTC123456", "starts with the CIN");
             Is(list.Any(i => i.Key.Contains("Cash and cash equivalents (current year)") && i.Value == "250000"), true, "amounts have no commas");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static void Printed()
+        {
+            string path = Path.Combine(work, "copy.pdf");
+            Filing f = Sample();
+            f.Set("co.address", "12 \u0915 Road, Rs \u20b95, " + new string('x', 200), "");
+            Paper.Save(path, f, true);
+            using (var pdf = UglyToad.PdfPig.PdfDocument.Open(path))
+            {
+                var words = pdf.GetPages().SelectMany(p => p.GetWords()).ToList();
+                string text = string.Join(" ", words.Select(w => w.Text));
+                foreach (string want in new[] { "DRAFT.", "U62010DL2018PTC123456", "2,50,000", "10,30,776", "cannot be submitted.", "Page 1 of " + pdf.NumberOfPages })
+                    Is(text.Contains(want), true, "the printed copy shows " + want);
+                Is(words.All(w => w.BoundingBox.Left > 30 && w.BoundingBox.Right < 565 && w.BoundingBox.Bottom > 20), true, "nothing runs off the printed page");
+                foreach (Row r in Form.Rows.Where(r => r.IsYear))
+                    foreach (Col c in r.Cols)
+                    {
+                        decimal? v = Num.Parse(f.Output(r.CellKey(c)));
+                        if (v.HasValue && !text.Contains(Num.Show(v.Value))) Is("missing", Num.Show(v.Value), "printed " + r.CellKey(c));
+                    }
+            }
         }
 
         static void Privacy()

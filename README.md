@@ -10,13 +10,17 @@ Windows may show "Windows protected your PC" the first time, because the file ha
 
 1. **Add company** and enter its details.
 2. **Import figures** from Excel, CSV, PDF, a scanned PDF or TallyPrime, or type them in. Check where each figure goes, then choose **Use these figures**.
+   You can also drop a file anywhere in the window.
 3. **Check** lists what is missing or wrong. Select a line to go to the field.
-4. **Fill the form** has two ways:
+4. **Fill the form** has three parts:
    - **Website helper.** Click a field on the MCA website and press **F8**. The helper types the value and moves to the next. The first F8 in a window only asks you to confirm that window. F7 goes back.
    - **MCA Excel file.** For Excel files that the website gives you to fill offline. Look over the cells once. They are remembered for the next company.
+   - **Filled copy as PDF.** Every field in the order and numbering of the form, to print or send for checking. It is not the MCA form and cannot be submitted.
 5. Compare everything on the website, then sign, pay and submit it yourself.
 
 For TallyPrime, open the company and turn on its HTTP server on port 9000 (F1 > Settings > Connectivity).
+
+The arrows at the top mark a filing as Draft, Ready, Uploaded or Filed, and the first page shows all companies in those columns. **Dark** at the top right changes the look.
 
 ## What it does not do
 
@@ -35,7 +39,7 @@ Figures read from a scan have to be ticked as correct before the form counts as 
 
 `npm run build` makes the program and `npm test` also runs the tests, once as 32-bit and once as 64-bit. Both use the C# compiler that is part of Windows, so there is nothing to install apart from Node for the `npm` command. Without Node, run `build.ps1` or `build.ps1 -Test`.
 
-The form is defined in `src/schema/aoc4.txt`, from the form notified for use from 14 July 2025 and MCA's instruction kit.
+The form is defined in `src/schema/aoc4.txt`, from the form notified for use from 14 July 2025 and MCA's instruction kit. Older blanks, such as the 2015 PDF with CSR and related party tables inside the form, have a different layout and are not used.
 
 Never commit client files. `.gitignore` blocks them and a test checks for them.
 
