@@ -473,6 +473,8 @@ static vector<uint8_t> boxes(const string& text, int& width, int& height) {
         if (c == ',') { fill(x + 4, 46, x + 8, 50, 20); fill(x + 5, 50, x + 7, 55, 180); x += 11; }      // the tail is only a shade
         else if (c == '.') { fill(x + 4, 46, x + 8, 50, 20); x += 11; }
         else if (c == ' ') x += 11;
+        else if (c == '1') { fill(x + 4, 23, x + 11, 50, 20); x += 21; }     // narrow, with much room on its right, as in Arial
+        else if (c == '-') { fill(x + 1, 38, x + 11, 41, 20); x += 13; }
         else { fill(x, 23, x + 18, 50, 20); fill(x + 5, 28, x + 13, 45, 242); x += 21; }
     }
     return gray;
@@ -504,12 +506,18 @@ static void commas() {
     close("88,8888", 0, "3 14 3 3 3");              // a date: the comma goes, the gap stays
     close("88,88", 0, "3 7 3 3");                   // no amount has two digits at the end
     close("888888", 0, "3 3 3 3 3");
+    close("18,888", 1, "10 3 3 3");                 // the 1 stays with its number
+    close("8,18,888", 2, "3 10 3 3 3");
+    close("1,11,111.11", 2, "3 14 3 14 14 14 7 14");
+    close("-18,888", 1, "6 10 3 3 3");
+    close("888 18,888", 1, "3 3 29 10 3 3 3");      // the number before it does not come along
     auto words = [](const vector<Seen>& list, const vector<Joint>& joints) { string r; for (const Seen& s : joinPieces(list, joints)) r += (r.empty() ? "" : "|") + s.text; return r; };
     const vector<Joint> two = { { 125, 20, 47 }, { 175, 20, 47 } };
     is(words({ { "Cash", 10, 60, 33, 27 }, { "4", 105, 123, 33, 27 }, { "IO", 127, 173, 33, 27 }, { "000", 177, 240, 33, 27 } }, two), "Cash|410000", "pieces become one number");
     is(words({ { "Cash", 10, 60, 33, 27 }, { "4", 105, 123, 33, 27 }, { "000", 177, 240, 33, 27 } }, two), "Cash|?", "a number with a piece missing is not guessed");
     is(words({ { "410000", 105, 240, 33, 27 } }, two), "410000", "a whole number stays");
     is(words({ { "1,", 100, 112, 33, 27 }, { "00000.00", 135, 260, 33, 27 }, { "5,00", 400, 450, 33, 27 } }, {}), "100000.00|5,00", "a comma that was left ends a piece");
+    is(words({ { "7", 1620, 1639, 33, 27 }, { "1", 1879, 1890, 33, 27 }, { "5000", 1908, 1987, 33, 27 }, { "12000", 2222, 2321, 33, 27 } }, {}), "7|?|12000", "a digit that stands off its number is not dropped");
     is(words({ { "11", 100, 130, 33, 27 }, { "12", 100, 130, 90, 27 } }, {}), "11|12", "other numbers stay apart");
 
     // A photo of the accounts in which one piece of this year's stock was not seen

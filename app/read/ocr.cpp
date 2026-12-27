@@ -53,6 +53,26 @@ vector<Joint> closeCommas(vector<uint8_t>& gray, int width, int height) {
     for (uint8_t g : gray) often[g]++;
     const uint8_t paper = (uint8_t)(std::max_element(often + Dark, often + 256) - often), faint = (uint8_t)std::max((int)Dark, paper - 40);
 
+    // The next digit on one side. A 1 has much room around it, so what ends a piece is a comma or point in between, not the gap.
+    auto beside = [&](int at, int side, double h, bool signs) {
+        const Blob& now = blob(at);
+        const double base = now.y1;
+        int best = -1;
+        auto gapTo = [&](const Blob& b) { return side < 0 ? now.x0 - b.x1 : b.x0 - now.x1; };
+        for (int j : rows[(now.y0 + now.y1) / 2 / band]) {
+            const Blob& b = blob(j);
+            if (j == at || gapTo(b) < -2 || gapTo(b) > h * 0.7 || (side < 0 ? b.x0 >= now.x0 : b.x1 <= now.x1) || std::abs(b.y1 - base) > h * (signs ? 0.6 : 0.2)) continue;
+            if (b.height() > h * (signs ? 1.6 : 1.18) || (b.height() < h * 0.7 && !(signs && b.width() > h * 0.2 && b.y1 < base - h * 0.25))) continue;
+            if (best < 0 || gapTo(b) < gapTo(blob(best))) best = j;
+        }
+        if (best < 0) return best;
+        for (int r : { (int)(base - h * 0.1) / band, (int)(base + h * 0.1) / band }) for (int j : rows[r]) {
+            const Blob& b = blob(j);
+            if (b.height() <= h * 0.5 && b.width() <= h * 0.35 && b.y0 > base - h * 0.3 && b.y0 < base + h * 0.15 && gapTo(b) >= -2 && gapTo(b) < gapTo(blob(best))) return -1;
+        }
+        return best;
+    };
+
     struct Comma { int left, right; double h; int from, to, by; bool amount; };
     vector<Comma> commas;
     vector<int> small;
@@ -75,7 +95,7 @@ vector<Joint> closeCommas(vector<uint8_t>& gray, int width, int height) {
         const Blob &l = blob(left), &r = blob(right);
         const double h = std::min(l.height(), r.height()), base = (l.y1 + r.y1) / 2.0;
         if (std::abs(l.height() - r.height()) > h * 0.25 || std::abs(l.y1 - r.y1) > h * 0.2) continue;
-        if (c.x0 - l.x1 > h * 0.45 || r.x0 - c.x1 > h * 0.45) continue;
+        if (c.x0 - l.x1 > h * 0.6 || r.x0 - c.x1 > h * 0.45) continue;        // a 1 has more room on its right
         if (c.height() > h * 0.5 || c.width() > h * 0.35 || c.y0 <= base - h * 0.3) continue;
         // The tail of a comma is thin, and in a scan it is often only a shade. It tells a comma from a decimal point.
         vector<int> todo = c.pixels;
@@ -94,15 +114,7 @@ vector<Joint> closeCommas(vector<uint8_t>& gray, int width, int height) {
         if (low - base <= h * 0.1) continue;
         // Three digits follow, or two and one more comma. Anything else is a decimal point with a speck below it, or a date.
         int last = right;
-        for (bool more = true; more;) {
-            more = false;
-            for (int j : rows[(r.y0 + r.y1) / 2 / band]) {
-                const Blob& b = blob(j);
-                if (b.x1 <= blob(last).x1 || b.x0 - blob(last).x1 > h * 0.35 || b.height() < h * 0.7 || b.height() > h * 1.18 || b.y1 < r.y0 || b.y0 > r.y1) continue;
-                last = j;
-                more = true;
-            }
-        }
+        for (int n = right; n >= 0; n = beside(n, 1, h, false)) last = n;
         const double wide = blob(last).x1 - r.x0 + 1;
         auto next = before.find(last);
         const bool date = wide >= h * 2.5, amount = !date && (wide > h * 1.65 || (next != before.end() && commas[next->second].amount));
@@ -113,17 +125,9 @@ vector<Joint> closeCommas(vector<uint8_t>& gray, int width, int height) {
             comma.by = shift[(size_t)right] + std::max(0, r.x0 - l.x1 - 1 - gap);
             joints.push_back({ r.x0 + shift[(size_t)right] - gap / 2.0, (double)std::min(l.y0, r.y0), (double)std::max(l.y1, r.y1) });
             // The digits of this piece, and a bracket or minus before them
-            for (int at = left; at >= 0;) {
+            for (int at = left; at >= 0; at = beside(at, -1, h, blob(at).height() > h * 0.7)) {
                 shift[(size_t)at] = comma.by;
                 comma.from = std::min(comma.from, blob(at).x0);
-                int also = -1;
-                for (int j : rows[(l.y0 + l.y1) / 2 / band]) {
-                    const Blob& b = blob(j);
-                    if (b.x0 >= comma.from || comma.from - b.x1 > h * 0.35 || b.y1 < l.y0 || b.y0 > l.y1 || b.height() > h * 1.6 || (b.height() < h * 0.3 && b.width() < h * 0.25)) continue;
-                    if (b.y0 > base - h * 0.3) continue;            // the comma or point before this piece
-                    if (also < 0 || b.x1 > blob(also).x1) also = j;
-                }
-                at = also;
             }
         }
         before[left] = commas.size();
@@ -185,6 +189,14 @@ vector<Seen> joinPieces(vector<Seen> words, const vector<Joint>& joints) {
                 break;
             }
         }
+    }
+    // "1  5000": closer than two columns ever stand, but not one word. Whether this is 15000 or not cannot be told.
+    auto plain = [](const string& t) { return !t.empty() && std::all_of(t.begin(), t.end(), [](char c) { return isDigit(c) || c == '.'; }); };
+    for (size_t i = 0; i < words.size(); i++) for (size_t k = 0; !dead[i] && k < words.size(); k++) {
+        const Seen &l = words[i], &r = words[k];
+        if (k == i || dead[k] || l.text.size() > 3 || r.text.size() < 3 || !plain(l.text) || !plain(r.text) || std::fabs(l.mid - r.mid) > l.height * 0.4) continue;
+        double gap = r.left - l.right;
+        if (gap >= l.height * 0.45 && gap < l.height * 1.1) unsure[i] = unsure[k] = true;
     }
     // What is left of a broken number stays one thing, so that it fills one column and not two.
     for (size_t i = 0; i < words.size(); i++) for (size_t k = 0; !dead[i] && unsure[i] && k < words.size(); k++) {
