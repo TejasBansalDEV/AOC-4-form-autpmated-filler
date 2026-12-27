@@ -1,0 +1,457 @@
+# The printed layout of Form AOC-4 as used on the MCA website since 14 July 2025.
+# Used both to draw a filled form and to read a filed one, so the wording follows the form.
+# Leading spaces of a label set its indent. "!" makes it bold. "^" starts the small print under it.
+# rule                                  line across the page
+# seg|text                              heading of a segment or part
+# p|text                                paragraph
+# box|key|label                         label with a box on the right
+# wide|key|label                        the same with a wider box
+# yn|key|label                          Yes / No on the right
+# yna|key|label                         Yes / No / Not Applicable under the label
+# pick|key|label|a/b|labels             options as radio buttons on the right
+# list|key|label|options                options as radio buttons, one below the other
+# pair|key|label|key|label              two boxes on one line
+# grid|key|head>head|widths                 table of numbered rows
+# year|numbered or plain|date or period|head|head   table with current and previous period, followed by y rows
+# y|no|label|key
+# single                                table with one figure, followed by v rows
+# v|no|label|key|second key
+# matrix|heads|widths                   table with several figures, followed by m rows
+# m|label|key|key of the text box
+# end                                   end of a table
+# declare                               the declaration with the resolution number and date
+seg|SEGMENT- I: GENERAL INFORMATION OF THE COMPANY AND PARTICULARS IN RESPECT OF BALANCE SHEET
+seg|Part A - General information of the Company
+box|co.cin|1 (a) *Corporate identity number (CIN)
+box|co.auth_capital|  (b) Authorised capital of the company as on the date of filing
+box|co.members|  (c) Number of members of the company as on the date of filing
+box|co.name|2 (a) *Name of the company
+box|co.address|  (b) *Address of the registered office of the company
+box|co.email|  (c) *e-mail ID of the company
+p|3 Financial year to which financial statements relates
+box|fy.from|  *From (DD/MM/YYYY)
+box|fy.to|  *To (DD/MM/YYYY)
+box|bd.date|4 (a) *Date of Board of directors' meeting in which financial statements are approved (DD/MM/YYYY)
+box|bd.nature|  (b) (i) *Nature of financial statements^Provisional un-adopted Financial statements/Adopted Financial statements/Revised Financial statements u/s 130/Revised Financial statements u/s 131)
+box|bd.revision|      (ii) Nature of revision^(Financial statement/Directors' Report/Both)
+yna|bd.prov_filed|      (iii) Whether provisional financial statements filed earlier
+yna|bd.adjourned|      (iv) Whether adopted in adjourned AGM
+box|bd.adj_date|      (v) Date of adjourned AGM in which financial statements were adopted (DD/MM/YYYY)
+box|bd.inc28|      (vi) SRN of form INC-28
+box|bd.aoc4|      (vii) SRN of form AOC-4
+box|bd.order_date|      (viii) Date of order of competent authority (DD/MM/YYYY)
+seg|Signatory Details
+p|(c) Details of director(s), manager, secretary, CEO, CFO, Interim Resolution Professional (IRP), Resolution Professional (RP) or Liquidator, of the company who have signed the financial statements
+p| Provide Director Identification number (DIN) in case of director, Managing Director and Income-tax permanent account number (Income-tax PAN) in case of manager, secretary, CEO, CFO, IRP, RP, liquidator
+grid|sign|DIN or Income-tax PAN>Name>Designation>Date of signing of financial statements (DD/MM/YYYY)|116,98,99,190
+box|br.date|5 (a) Date of Board of directors' meeting in which boards' report referred under section 134 was approved (DD/MM/YYYY)
+p|  (b) Details of director(s), IRP, RP, Liquidator who have signed the Boards' report
+grid|brsign|DIN/PAN>Name>Designation>Date of signing of board's report (DD/MM/YYYY)|116,98,99,190
+box|au.date|6 *Date of signing of reports on the financial statements by the auditors (DD/MM/YYYY)
+seg|AGM Details
+yna|agm.held|7 (a) *Whether annual general meeting (AGM) held
+box|agm.date|  (b) If yes, date of AGM (DD/MM/YYYY)
+box|agm.due|  (c) Due date of AGM (DD/MM/YYYY)
+yn|agm.ext|  (d) Whether any extension for AGM granted
+box|agm.gnl1|  (e) SRN of GNL-1
+box|agm.ext_due|  (f) Due date of AGM after grant of extension (DD/MM/YYYY)
+seg|Subsidiary Details
+yn|sub.is|8 (a) *Whether the company is a subsidiary company as defined under clause (87) of section 2
+box|sub.hold_cin|  (b) CIN/any other registration number of the holding company, if applicable
+box|sub.hold_name|  (c) Name of the holding company
+box|sub.prov|  (d) Provision pursuant to which the company has become a subsidiary^(Section 2(87)(i)/Section 2(87)(ii))
+yn|sub.has|  (e) *Whether the company has a subsidiary company as defined under clause(87) of section 2 or the company has an associate company, or a joint venture as defined under clause (6) of section 2
+seg|Auditor Details
+pair|aud.adt1|9 *SRN of Form ADT-1|aud.count|*Number of Auditors
+box|aud.pan|  (a) *Income-tax PAN of auditor or auditor's firm
+pick|aud.cat|  (b) *Category of auditor|Individual/Auditor's firm
+box|aud.reg|  (c) *Membership number of auditor or auditor's firm's registration number
+box|aud.name|  (d) *Name of the auditor or auditor's firm
+p|  (e) Address of the auditor or auditor's firm
+box|aud.addr|     *Address Line 1
+box|aud.addr2|     Address Line 2
+box|aud.country|     *Country
+box|aud.pin|     *Pin Code/Zip Code
+box|aud.area|     *Area/Locality
+box|aud.city|     *City
+box|aud.district|     *District
+box|aud.state|     *State/UT
+p|  (f) Details of the member signing for the above firm
+box|aud.mem_name|     (i) Name of the member
+box|aud.mem_no|     (ii) Membership number
+seg|General Information and Other Applicant Details
+box|gen.industry|10 (a) *Type of Industry^Note: In case the type of industry is other than Banking or Power or Insurance or NBFC, then select Commercial and Industrial (C&I) (Commercial & Industrial/Banking Company/Insurance Company/Power Company/Non-banking Financial Company (NBFC) registered with RBI
+yn|gen.sch3|    (b) *Whether Schedule III of the Companies Act, 2013 is applicable
+yn|gen.cfs|11 *Whether consolidated financial statements required or not
+yn|bk.elec|12 (a) *Whether company is maintaining books of account and other relevant books and papers in electric form
+p|    (b) Complete Postal Address of the Place of maintenance of computer servers (Storing Accounting and data)
+box|bk.addr|      Address Line 1
+box|bk.addr2|      Address Line 2
+box|bk.country|      Country
+box|bk.pin|      Pin Code/Zip Code
+box|bk.area|      Area/Locality
+box|bk.city|      City
+box|bk.district|      District
+box|bk.state|      State/UT
+p|    (c) Particulars of the service provider (if any)
+box|bk.sp_name|      (i) Name of the service provider
+box|bk.sp_ip|      (ii) Internet protocol address of service provider
+box|bk.sp_loc|      (iii) Location of the service provider
+yn|bk.cloud|      (iv) Whether books of account and other books and papers are maintained on cloud
+box|bk.sp_addr|      (v) Address as provided by the service provider
+rule
+seg|I Part B - Balance Sheet
+seg|PART I -- BALANCE SHEET
+year|numbered|date|Figures as at the end of (Current Reporting Period) (in Rs.)|Figures as at the end of (Previous Reporting Period) (in Rs.)
+y|I|!EQUITY AND LIABILITIES
+y|(1)|!Shareholders' Funds
+y||(a) Share capital|bs.share_capital
+y||(b) Reserves and surplus|bs.reserves
+y||(c) Money received against share warrants|bs.warrants
+y|(2)|!Share application money pending allotment|bs.share_app
+y|(3)|!Non - current liabilities
+y||(a) Long term borrowings|bs.lt_borrow
+y||(b) Deferred tax liabilities (net)|bs.dtl
+y||(c) Other long-term liabilities|bs.other_ltl
+y||(d) Long term provisions|bs.lt_prov
+y|(4)|!Current liabilities
+y||(a) Short term borrowings|bs.st_borrow
+y||(b) Trade payables
+y||(i) Total outstanding dues of micro enterprises and small enterprises|bs.tp_msme
+y||(ii) Total outstanding dues of creditors other than micro enterprises and small enterprises|bs.tp_other
+y||(c) Other current liabilities|bs.other_cl
+y||(d) Short term provisions|bs.st_prov
+y||!Total|bs.total_el
+y|II|!ASSETS
+y|1|!Non-current assets
+y||(a) Property Plant and Equipment and Intangible Assets
+y||  (i) Property Plant and Equipment|bs.ppe
+y||  (ii) Intangible assets|bs.intangible
+y||  (iii) Capital work-in-progress|bs.cwip
+y||  (iv) Intangible assets under development|bs.iaud
+y||(b) Non-current Investments|bs.nc_inv
+y||(c) Deferred tax assets (net)|bs.dta
+y||(d) Long term loans and advances|bs.lt_loans
+y||(e) Other non-current assets|bs.other_nca
+y|2|!Current assets
+y||(a) Current Investments|bs.c_inv
+y||(b) Inventories|bs.inventory
+y||(c) Trade receivables|bs.receivables
+y||(d) Cash and cash equivalents|bs.cash
+y||(e) Short term loans and advances|bs.st_loans
+y||(f) Other current assets|bs.other_ca
+y||!Total|bs.total_a
+end
+seg|II Break-up of figures in Balance sheet (Amount in Rupees)
+seg|A Details of long term borrowings (unsecured)
+year|plain||Current reporting period|Previous reporting period
+y||1 Bonds/ debentures|ba.bonds
+y||2 Term Loans
+y||  a From banks|ba.tl_bank
+y||  b From other parties|ba.tl_other
+y||3 Deferred payment liabilities|ba.deferred
+y||4 Deposits|ba.deposits
+y||5 Loans and advances from related parties|ba.related
+y||6 Long term maturities of financial lease obligations|ba.lease
+y||7 Other loans & advances|ba.other
+y||Total long-term borrowings (unsecured)|ba.total
+y||8 Out of above total, aggregate amount guaranteed by directors|ba.guar
+end
+seg|B Details of short-term borrowings (unsecured)
+year|plain||Current reporting period|Previous reporting period
+y||1 Loans repayable on demand
+y||  a From banks|bb.bank
+y||  b From other parties|bb.other
+y||2 Loans and advances from related parties|bb.related
+y||3 Deposits|bb.deposits
+y||4 Other loans and advances|bb.others
+y||Total short-term borrowings (unsecured)|bb.total
+y||5 Out of above total, aggregate amount guaranteed by directors|bb.guar
+end
+seg|C Details of long-term loans and advances (unsecured, considered good)
+year|plain||Current reporting period|Previous reporting period
+y||1 Capital advances|bc.capital
+y||2 Loans and advances to other related parties|bc.related
+y||3 Other loans and advances|bc.other
+y||Total long term loan and advances|bc.total
+y||4 Less: Provision/ allowance for bad and doubtful loans and advances
+y||  a From related parties|bc.p_rel
+y||  b From others|bc.p_oth
+y||5 Net long term loan and advances (unsecured, considered good)|bc.net
+y||6 Loans and advances due by directors/ other officers of the company|bc.dir
+end
+seg|D Details of long-term loans and advances (doubtful)
+year|plain||Current reporting period|Previous reporting period
+y||1 Capital advances|bd2.capital
+y||2 Loans and advances to related parties|bd2.related
+y||3 Other loans and advances|bd2.other
+y||Total long term loan and advances|bd2.total
+y||4 Less: Provision/ allowance for bad and doubtful loans and advances
+y||  a From related parties|bd2.p_rel
+y||  b From others|bd2.p_oth
+y||5 Net long term loan and advances (doubtful)|bd2.net
+y||6 Loans and advances due by directors/ other officers of the company|bd2.dir
+end
+seg|E Details of trade receivables
+year|plain||Current reporting period|Previous reporting period
+y||1 Secured, considered good|be.secured
+y||2 Unsecured, considered good|be.unsecured
+y||3 Doubtful|be.doubtful
+y||Total trade receivables|be.total
+y||4 Less: provision/ allowance for bad and doubtful debts|be.prov
+y||5 Net trade receivables|be.net
+y||6 Debt due by (directors/ others officers of the company)|be.dir
+end
+seg|III Financial parameters - Balance sheet items (Amount in Rupees) as on financial year end date
+single
+v|1|Amount of issue for contracts without payment received in cash during reporting period|p.noncash
+v|2|Share application money given|p.sam_given
+v|3|Share application money given during the reporting period|p.sam_given_yr
+v|4|Share application money received during the reporting period|p.sam_recd
+v|5|Share application money received and due for refund|p.sam_refund
+v|6|Paid-up capital held by foreign company|p.foreign_co_amt|p.foreign_co
+v|7|Paid-up capital held by foreign holding and/ or through its subsidiaries|p.foreign_hold_amt|p.foreign_hold
+v|8|Number of shares bought back during the reporting period|p.buyback
+v|9|Deposits accepted or renewed during the reporting period|p.dep_acc
+v|10|Deposits matured and claimed but not paid during the reporting period|p.dep_unpaid_yr
+v|11|Deposits matured and claimed but not paid|p.dep_unpaid
+v|12|Deposits matured, but not claimed|p.dep_unclaimed
+v|13|Unclaimed matured debentures|p.deb_unclaimed
+v|14|Debentures claimed but not paid|p.deb_unpaid
+v|15|Interest on deposits accrued and due but not paid|p.dep_int
+v|16|Unpaid dividend|p.unpaid_div
+v|17|Investment in subsidiary companies|p.inv_sub
+v|18|Investment in government companies|p.inv_govt
+v|19|Capital reserve|p.cap_reserve
+v|20|Amount due for transfer to Investor Education and Protection Fund (IEPF)|p.iepf
+v|21|Inter-corporate deposits|p.icd
+v|22|Gross value of transaction as per AS- 18 (if applicable)|p.as18
+v|23|Capital subsidies or grants received from government authority(ies)|p.cap_subsidy
+v|24|Calls unpaid by directors|p.calls_dir
+v|25|Calls unpaid by others|p.calls_oth
+v|26|Forfeited shares (amount originally paid-up)|p.forfeited
+v|27|Forfeited shares reissued|p.reissued
+v|28|Borrowing from foreign institutional agencies|p.bor_fia
+v|29|Borrowing from foreign companies|p.bor_foreign
+v|30|Inter-corporate borrowings -secured|p.icb_sec
+v|31|Inter-corporate borrowings -unsecured|p.icb_unsec
+v|32|Commercial Paper|p.cp
+v|33|Conversion of warrants into equity shares during the reporting period|p.war_eq
+v|34|Conversion of warrants into preference shares during the reporting period|p.war_pref
+v|35|Conversion of warrants into debentures during the reporting period|p.war_deb
+v|36|Warrants issued during the reporting period (In foreign currency)|p.war_fc
+v|37|Warrants issued during the reporting period (In Rupees)|p.war_inr
+v|38|Default in payment of short-term borrowings and interest thereon|p.def_st
+v|39|Default in payment of long-term borrowings and interest thereon|p.def_lt
+v|40|Whether any operating lease has been converted to financial lease or vice-versa|p.lease_conv
+v||(b) Provide details of such conversion|p.lease_det
+v|41|Net Worth of the company|p.networth
+v|42|Number of shareholders to whom shares allotted under private placement during the reporting period|p.pp_holders
+v|43|Secured Loan|p.secured
+v|44|Gross Property Plant and Equipment and Intangible Assets|p.gross_ppe
+v|45|Depreciation and amortization|p.depr
+v|46|Miscellaneous expenditure to the extent not written off or adjusted|p.misc_exp
+v|47|Unhedged Foreign Exchange Exposure|p.unhedged
+end
+seg|IV Share capital raised during the reporting period (Amount in Rupees)
+matrix|Particulars>Number of shares>Total Nominal Amount>Total Paid-up amount>Total premium|166,75,84,84,98
+m|!(i) Equity shares
+m|!At the beginning of the year|eq.open
+m|!(a) Increase during the year|eq.inc
+m|i Public Issues|eq.public
+m|ii Rights issue|eq.rights
+m|iii Bonus issue|eq.bonus
+m|iv Private Placement/ Preferential allotment|eq.private
+m|v ESOPs|eq.esop
+m|vi Sweat equity shares allotted|eq.sweat
+m|vii Conversion of Preference share|eq.convpref
+m|viii Conversion of Debentures|eq.convdeb
+m|ix GDRs/ADRs|eq.gdr
+m|x Others, specify|eq.incoth|eq.inc_text
+m|!(b) Decrease during the year|eq.dec
+m|i Buy-back of shares|eq.buyback
+m|ii Shares forfeited|eq.forfeit
+m|iii Reduction of share capital|eq.reduce
+m|iv Others, specify|eq.decoth|eq.dec_text
+m|!(c) At the end of the year|eq.close
+m|!(ii) Preference shares
+m|!At the beginning of the year|pr.open
+m|!(a) Increase during the year|pr.inc
+m|i Issues of shares|pr.issue
+m|ii Re-issue of forfeited shares|pr.reissue
+m|iii Others, specify|pr.incoth|pr.inc_text
+m|!(b) Decrease during the year|pr.dec
+m|i Redemption of shares|pr.redeem
+m|ii Shares forfeited|pr.forfeit
+m|iii Reduction of share capital|pr.reduce
+m|iv Others, specify|pr.decoth|pr.dec_text
+m|!(c) At the end of the year|pr.close
+end
+seg|V Details of Specified Bank Notes (SBN) held and transacted during the period from 8th November 2016, to 30th December 2016, as provided in the Table below :-
+matrix|Particulars>SBNs>Other denomination notes>Total|173,77,139,113
+m|1 Closing cash in hand as on 08.11.2016|sbn.open
+m|2 (+) Permitted receipts|sbn.recd
+m|3 (-) Permitted payments|sbn.paid
+m|4 (-) Amount deposited in Banks|sbn.bank
+m|5 Closing cash in hand as on 30.12.2016|sbn.close
+end
+seg|VI Details related to cost records and cost audit
+yn|cost.rec|1 Whether maintenance of cost records by the company has been mandated under Companies (Cost Records and Audit) Rules, 2014
+box|cost.rec_h|  If yes, Central Excise Tariff Act Heading in which the product/ service is covered
+yn|cost.aud|2 Whether audit of cost records of the company has been mandated under Rules specified in SN1
+box|cost.aud_h|  If yes, Central Excise Tariff Act Heading in which the product/ service is covered
+rule
+seg|SEGMENT II: INFORMATION AND PARTICULARS IN RESPECT OF PROFIT AND LOSS ACCOUNT
+seg|I Statement of Profit and Loss
+year|numbered|period|Figures for the period (Current reporting period)|Figures for the period (Previous reporting period)
+y|(I)|!Revenue from operations
+y||Domestic turnover
+y||(i) Sale of goods manufactured|pl.d_made
+y||(ii) Sale of goods traded|pl.d_traded
+y||(iii) Sale or supply of services|pl.d_service
+y||Export turnover
+y||(i) Sale of goods manufactured|pl.e_made
+y||(ii) Sale of goods traded|pl.e_traded
+y||(iii) Sale or supply of services|pl.e_service
+y|(II)|!Other Income
+y||(i) Dividend income|pl.oi_div
+y||(ii) Interest income|pl.oi_int
+y||(iii) Net gain/loss on sale of investments|pl.oi_inv
+y||(iv) Other non-operating income (net of expenses directly attributable to such income)|pl.oi_oth
+y|(III)|!Total Income (I+II)|pl.income
+y|(IV)|!Expenses
+y||(a) Cost of materials consumed|pl.materials
+y||(b) Purchases of stock in trade|pl.purchases
+y||(c) Changes in inventories of -Finished goods|pl.chg_fg
+y||  -Work-in-progress|pl.chg_wip
+y||  -Stock in trade|pl.chg_sit
+y||(d) Employee benefit expenses|pl.employee
+y||(e) Managerial remuneration|pl.mgr_rem
+y||(f) Payment to Auditors|pl.audit_fee
+y||(g) Insurance expenses|pl.insurance
+y||(h) Power and fuel|pl.power
+y||(i) Finance cost|pl.finance
+y||(j) Depreciation and amortization expenses|pl.depr
+y||(k) Other expenses|pl.other_exp
+y||!Total expenses|pl.expenses
+y|(V)|!Profit before exceptional and extraordinary items and tax (III-IV)|pl.pbeet
+y|(VI)|Exceptional items|pl.except
+y|(VII)|!Profit before extraordinary items and tax (V-VI)|pl.pbet
+y|(VIII)|Extraordinary items|pl.extra
+y|(IX)|!Profit before tax (VII-VIII)|pl.pbt
+y|(X)|!Tax Expense
+y||(i) Current tax|pl.cur_tax
+y||(ii) Deferred tax|pl.def_tax
+y|(XI)|!Profit/(Loss) for the period from continuing operations (IX-X)|pl.pcont
+y|(XII)|!Profit /(Loss) from discontinuing operations|pl.disc
+y|(XIII)|Tax expense of discontinuing operations|pl.disc_tax
+y|(XIV)|!Profit/ (Loss) from discontinuing operations (after tax) (XII-XIII)|pl.disc_net
+y|(XV)|!Profit /(Loss) (XI+XIV)|pl.profit
+y|(XVI)|!Earnings per equity share before extraordinary items
+y||(i) Basic|pl.eps_b1
+y||(ii) Diluted|pl.eps_d1
+y|(XVII)|!Earnings per equity share after extraordinary items
+y||(i) Basic|pl.eps_b2
+y||(ii) Diluted|pl.eps_d2
+end
+seg|II Detailed Profit and Loss items (Amount in Rupees)
+seg|A Details of earning in foreign exchange
+year|plain||Current reporting period|Previous reporting period
+y||1 Export of goods calculated on FOB basis|fe.goods
+y||2 Interest and dividend|fe.interest
+y||3 Royalty|fe.royalty
+y||4 Know- how|fe.know
+y||5 Professional and consultation fees|fe.prof
+y||6 Other income|fe.other
+y||7 Total Earning in Foreign Exchange|fe.total
+end
+seg|B Details of expenditure in foreign exchange
+year|plain||Current reporting period|Previous reporting period
+y||1 Import of goods calculated on CIF basis
+y||(i) Raw material|fx.raw
+y||(ii) Component and spare parts|fx.comp
+y||(iii) Capital goods|fx.cap
+y||2 Expenditure on account of
+y||  Royalty|fx.royalty
+y||  Know-how|fx.know
+y||  Professional and consultation fees|fx.prof
+y||  Interest|fx.interest
+y||  Other matters|fx.other
+y||  Dividend paid|fx.dividend
+y||3 Total Expenditure in foreign exchange|fx.total
+end
+seg|III Financial parameters - Profit and loss account items (Amount in Rupees) during the reporting period
+single
+v|1|Proposed Dividend|q.dividend|q.div_pct
+v|2|Earnings per share (in Rupees) (a) Basic|q.eps_b
+v||(b) Diluted|q.eps_d
+v|3|Income in foreign currency|q.inc_fc
+v|4|Expenditure in foreign currency|q.exp_fc
+v|5|Revenue subsidies or grants received from government authority(ies)|q.subsidy
+v|6|Rent paid|q.rent
+v|7|Consumption of stores and spare parts|q.stores
+v|8|Gross value of the transaction with the related parties as per AS-18 (if applicable)|q.rpt
+v|9|Bad debts of related parties as per AS-18 (if applicable)|q.rpt_bad
+v|10|Contribution made under sub-section (3) of section 182|q.s182
+end
+seg|IV Details related to principal products or services of the company
+box|prod.count|*Total number of product/ services category(ies)
+grid|prod|Product or service category code (ITC/ NPCS 4 digit code)>Description of the product or service category>Turnover of the product or service category (in Rupees)>Highest turnover contributing product or service code (ITC/ NPCS 8 digit code)>Description of the product or service>Turnover of highest contributing product or service (in Rupees)|78,90,78,84,90,85
+p|Note - Please refer to `Indian Trade Classification' based on harmonized commodity description and coding system issues by the ministry of Commerce & Industry for Product Codes and National Product Classification for Services (NPCS) for Services codes issued by Ministry of Statistics & Programme Implementation, Government of India.
+rule
+seg|SEGMENT III: DISCLOSURE ABOUT RELATED PARTY TRANSACTIONS
+yn|rp.any|1 *Whether any transactions entered with related party?
+rule
+seg|SEGMENT IV: AUDITOR'S REPORT
+yna|cag.comment|I (a) In case of a government company, whether Comptroller and Auditor-General of India (CAG of India) has commented upon or supplemented the audit report under section 143 of the Companies Act, 2013
+p|  (b) If yes, provide following details:-
+grid|cag|S. No.>Provide details of comment(s) or supplement(s) received from CAG of India>Board of Director's reply(ies) on comments received from CAG of India|30,210,262
+yn|cag.supp|  (c) Whether Comptroller and Auditor-General of India has conducted supplementary or test audit under section 143
+yn|aud.sbn|II Whether the auditors have reported as to whether company had provided requisite disclosures in its financial statements as to holdings as well as dealings in Specified Bank Notes during the period from 8th November 2016, to 30th December 2016, and if so, whether these are in accordance with the books of accounts maintained by the company
+seg|SEGMENT-V REPORTING OF CORPORATE SOCIAL RESPONSIBILITY
+box|csr.app|1 CSR applicability pursuant to^(Section 135/Report for unspent CSR amount/Not applicable)
+rule
+seg|SEGMENT-VI MISCELLANEOUS
+yn|sa.app|1 *Whether the Secretarial Audit is applicable
+yn|sa.qual|2 Whether secretarial audit report has been qualified or has any observation or other remarks
+box|sa.count|3 Number of observations made
+box|sa.details|4 Details of qualifications, observations or other remarks
+p|5 Details of signatories of secretarial audit report
+box|sa.cat|  (a) Category of secretarial auditor
+box|sa.firm|  (b) Name of secretarial audit firm
+box|sa.reg|  (c) Firms registration number of secretarial audit firm
+box|sa.mem|  (d) Membership number of secretarial auditor
+box|sa.cop|  (e) Certificate of practice number of secretarial auditor
+box|sa.addr|  (f) Address of secretarial auditor
+box|sa.pan|  (g) Permanent account number of secretarial auditor or secretarial auditor's firm
+box|sa.date|  (h) Date of signing secretarial audit report (DD/MM/YYYY)
+rule
+seg|Attachments
+wide|att.fs|  (a) *Copy of financial statements duly authenticated as per section 134 (including auditors' report and other documents)
+wide|att.supp|  (b) Supplementary or test audit report under section 143
+wide|att.cag|  (c) Details of comments of CAG of India
+wide|att.sa|  (d) Secretarial Audit Report
+wide|att.adj|  (e) Statement of the facts and reasons for not adopting the financial statement in the annual general meeting (AGM)
+wide|att.noagm|  (f) Statement of the fact and reasons for not holding the AGM
+wide|att.opt|  (g) Optional attachment(s), if any
+rule
+seg|Declaration
+declare
+p|1 Whatever is stated in this form and in the attachments thereto is true, correct and complete and no information material to the subject matter of this form has been suppressed or concealed and is as per the original records maintained by the company.
+p|2 All the required attachments have been completely and legibly attached to this form
+box||!*To be digitally signed by
+box|dec.role|*Designation^(Director/Manager/Secretary/CEO/CFO/Interim Resolution Professional (IRP)/ Resolution Professional (RP)/Liquidator)
+box|dec.id|*Director identification number of the director; or PAN of the manager or CEO or CFO or Interim Resolution Professional (IRP) or Resolution Professional (RP) or Liquidator; or Membership number of the secretary
+rule
+seg|Certificate by Practicing Professional
+p|I declare that I have been duly engaged for the purpose of certification of this form. It is hereby certified that I have gone through the provisions of the Companies Act, 2013 and Rules thereunder for the subject matter of this form and matters incidental thereto and I have verified the above particulars (including attachment(s)) from the original/certified records maintained by the Company/applicant which is subject matter of this form and found them to be true, correct and complete and no information material to this form has been suppressed. I further certify that:
+p|1 The said records have been properly prepared, signed by the required officers of the Company and maintained as per the relevant provisions of the Companies Act, 2013 and were found to be in order.
+p|2 All the required attachments have been completely and legibly attached to this form
+p|3 It is understood that I shall be liable for action under Section 448 of the Companies Act, 2013 for wrong certification, if any found at any stage
+box||!To be digitally signed by
+list|dec.pro||Chartered accountant (in whole-time practice)/Cost accountant (in whole-time practice)/Company secretary (in whole-time practice)
+pick|dec.pro_type|Whether associate or fellow:|Associate/Fellow
+box|dec.pro_mem|Membership number
+box|dec.pro_cop|Certificate of practice number
+rule
+p|!Note: Attention is drawn to provisions of Section 448 and 449 of the Companies Act, 2013 which provide for punishment for false statement / certificate and punishment for false evidence respectively

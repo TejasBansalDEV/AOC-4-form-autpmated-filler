@@ -4,9 +4,34 @@ permissions:
   contents: read
 jobs:
   build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the compilers
+        run: sudo apt-get update -q && sudo apt-get install -y -q g++-mingw-w64-i686-posix libz-mingw-w64-dev zlib1g-dev
+      - name: Test with checks for memory errors
+        run: make -j4 test
+      - name: Build for Windows
+        run: |
+          cp dist/AOC4-Filler.exe shipped.exe
+          make -j4 -B dist/AOC4-Filler.exe wintest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AOC4-Filler
+          path: dist/AOC4-Filler.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-tests
+          path: obj/*.exe
+  windows:
+    needs: build
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-tests
+          path: tests
       - name: Open the program that is shipped
         shell: powershell
         run: |
@@ -18,16 +43,15 @@ jobs:
           $null = $p.CloseMainWindow()
           if (-not $p.WaitForExit(10000)) { '::error::The program did not close.'; exit 1 }
           "::notice::The program opened and closed."
-      - name: Run npm test
-        run: npm test
-      - name: Show results
+      - name: Test reading, checking and writing
+        shell: cmd
+        run: tests\tests.exe work
+      - name: Test the windows
         if: always()
-        shell: powershell
-        run: |
-          Get-Content obj\test-*.log -Encoding utf8 -ErrorAction SilentlyContinue | Where-Object { $_ -match 'checks passed|skipped' } | ForEach-Object { "::notice::$_" }
-          $bad = Get-Content obj\*.log -Encoding utf8 | Select-String 'FAIL|error CS' -Context 0, 2 | Select-Object -First 8
-          foreach ($b in $bad) { "::error::" + (($b.Line, $b.Context.PostContext) -join ' ' -replace '\s+', ' ') }
+        shell: cmd
+        run: tests\uitests.exe ui
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: AOC4-Filler
-          path: dist/AOC4-Filler.exe
+          name: pictures
+          path: ui/*.bmp

@@ -12,3 +12,4 @@ AOC4-Data/
 *.png
 *.json
 !package.json
+!app/res/aoc4-2015.pdf
