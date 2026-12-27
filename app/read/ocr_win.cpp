@@ -13,7 +13,10 @@
 // that are used are declared here by hand. Names, order and ids are those of Windows.Foundation.UniversalApiContract.
 
 namespace aoc {
-namespace {
+
+// These must not stand in an unnamed namespace: the compiler would see that nothing in this file implements them, take every
+// call for impossible and put a crash in its place.
+namespace windows_runtime {
 
 #define CALL virtual HRESULT STDMETHODCALLTYPE
 
@@ -44,6 +47,11 @@ struct BitmapStatics : IInspectable {
     CALL copy(IInspectable*, IInspectable**) = 0; CALL convert(IInspectable*, INT32, IInspectable**) = 0; CALL convert2(IInspectable*, INT32, INT32, IInspectable**) = 0;
     CALL fromBuffer(Buffer*, INT32, INT32, INT32, IInspectable**) = 0; CALL fromBuffer2(Buffer*, INT32, INT32, INT32, INT32, IInspectable**) = 0;
 };
+
+} // namespace windows_runtime
+
+namespace {
+using namespace windows_runtime;
 
 const IID idInspectable = { 0xaf86e2e0, 0xb12d, 0x4c6a, { 0x9c, 0x5a, 0xd7, 0xaa, 0x65, 0x10, 0x1e, 0x90 } };
 const IID idAsyncInfo = { 0x00000036, 0, 0, { 0xc0, 0, 0, 0, 0, 0, 0, 0x46 } };
