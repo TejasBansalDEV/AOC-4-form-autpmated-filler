@@ -1,5 +1,6 @@
 // Draws the accounts as a picture and reads them back with the text recognition of Windows.
 #include "ocr_test.h"
+#include "crash.h"
 #include "sample.h"
 #include "../read/extract.h"
 #include "../read/ocr.h"
@@ -76,6 +77,7 @@ static string bmp(const vector<uint8_t>& gray, int w, int h) {
 }
 
 void ocrTest(const string& work, const vector<vector<string>>& accounts, const std::function<void(bool, const string&)>& check) {
+    tellCrashes();
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     ScanPage scan = windowsScanner();
     if (!scan) { puts("  skipped: this Windows has no text recognition"); return; }

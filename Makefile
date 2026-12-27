@@ -10,8 +10,8 @@ UI = $(filter-out app/ui/main.cpp,$(wildcard app/ui/*.cpp))
 RES = $(wildcard app/res/*) app/ui/app.ico app/ui/app.manifest
 
 FLAGS = -std=c++20 -Wall -Wextra -MMD
-WFLAGS = $(FLAGS) -Os -fno-strict-aliasing -ffunction-sections -fdata-sections -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -Wno-cast-function-type -Wno-non-virtual-dtor
-WLINK = -static -Wl,--gc-sections -s -lz -lgdiplus -lcomctl32 -lcomdlg32 -lole32 -loleaut32 -luuid -lshell32 -lws2_32 -lwindowscodecs -lgdi32 -luser32 -ladvapi32
+WFLAGS = $(FLAGS) -Os -g1 -fno-strict-aliasing -ffunction-sections -fdata-sections -DUNICODE -D_UNICODE -DNOMINMAX -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -Wno-cast-function-type -Wno-non-virtual-dtor
+WLINK = -static -Wl,--gc-sections -lz -lgdiplus -lcomctl32 -lcomdlg32 -lole32 -loleaut32 -luuid -lshell32 -lws2_32 -lwindowscodecs -lgdi32 -luser32 -ladvapi32
 LFLAGS = $(FLAGS) -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -DAOC_RES='"$(CURDIR)/app/res"'
 
 wobj = $(patsubst app/%.cpp,obj/win/%.o,$(1))
@@ -19,7 +19,7 @@ lobj = $(patsubst app/%.cpp,obj/linux/%.o,$(1))
 
 dist/AOC4-Filler.exe: $(call wobj,$(WINDOWS) $(UI) app/ui/main.cpp) obj/win/app.res
 	@mkdir -p dist
-	$(WCXX) -municode -mwindows -o $@ $^ $(WLINK)
+	$(WCXX) -s -municode -mwindows -o $@ $^ $(WLINK)
 
 wintest: obj/tests.exe obj/uitests.exe
 obj/tests.exe: $(call wobj,$(WINDOWS) app/test/tests.cpp app/test/ocr_win.cpp) obj/win/app.res

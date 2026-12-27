@@ -18,6 +18,8 @@ namespace {
 #define CALL virtual HRESULT STDMETHODCALLTYPE
 
 struct Async : IInspectable { CALL putCompleted(void*) = 0; CALL getCompleted(void**) = 0; CALL results(void*) = 0; };
+/// The same without a result. Its last function takes nothing: one argument more would break the stack of a 32-bit program.
+struct Action : IInspectable { CALL putCompleted(void*) = 0; CALL getCompleted(void**) = 0; CALL results() = 0; };
 struct AsyncInfo : IInspectable { CALL id(UINT32*) = 0; CALL status(INT32*) = 0; CALL error(HRESULT*) = 0; CALL cancel() = 0; CALL close() = 0; };
 struct Vector : IInspectable { CALL at(UINT32, void**) = 0; CALL size(UINT32*) = 0; };
 struct SizeF { float w, h; };
@@ -27,7 +29,7 @@ struct PdfStatics : IInspectable { CALL loadFile(void*, Async**) = 0; CALL loadF
 struct RenderOptions : IInspectable {
     CALL getSource(RectF*) = 0; CALL putSource(RectF) = 0; CALL getWidth(UINT32*) = 0; CALL putWidth(UINT32) = 0; CALL getHeight(UINT32*) = 0; CALL putHeight(UINT32) = 0;
 };
-struct WinPage : IInspectable { CALL render(IInspectable*, Async**) = 0; CALL renderWith(IInspectable*, RenderOptions*, Async**) = 0; CALL prepare(Async**) = 0; CALL index(UINT32*) = 0; CALL size(SizeF*) = 0; };
+struct WinPage : IInspectable { CALL render(IInspectable*, Action**) = 0; CALL renderWith(IInspectable*, RenderOptions*, Action**) = 0; CALL prepare(Action**) = 0; CALL index(UINT32*) = 0; CALL size(SizeF*) = 0; };
 struct WinPdf : IInspectable { CALL page(UINT32, WinPage**) = 0; CALL count(UINT32*) = 0; };
 
 struct Language : IInspectable { CALL tag(HSTRING*) = 0; };
@@ -103,7 +105,7 @@ string textOf(HSTRING h) {
     return r;
 }
 
-void wait(Async* op, const char* what) {
+void wait(IInspectable* op, const char* what) {
     Ptr<AsyncInfo> info;
     need(op->QueryInterface(idAsyncInfo, info.any()), what);
     INT32 status = 0;
@@ -248,10 +250,10 @@ struct Scanner {
         need(CreateStreamOnHGlobal(nullptr, TRUE, target.out()), what);
         Ptr<IInspectable> random;
         need(rt().randomOver(target.p, 0, idRandomStream, random.any()), what);
-        Ptr<Async> op;
+        Ptr<Action> op;
         need(page->renderWith(random.p, options.p, op.out()), what);
         wait(op.p, what);
-        need(op->results(nullptr), what);
+        need(op->results(), what);
         LARGE_INTEGER start{};
         target->Seek(start, STREAM_SEEK_SET, nullptr);
         Ptr<IWICBitmapDecoder> decoder;

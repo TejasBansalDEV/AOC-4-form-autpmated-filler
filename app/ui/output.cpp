@@ -152,7 +152,7 @@ void App::outPage() {
     s.kind = Widget::Field; s.id = "srn"; s.text = f.srn; s.hint = "From the website"; s.box = { x + 60, y, 200, 34 };
     s.change = [this](const string& v) { filing()->srn = upper(v); if (!v.empty() && filing()->status != "Filed") { filing()->status = "Filed"; say("The SRN is kept and the filing is marked as filed."); } touched(); };
     add(s);
-    button(0, x + 276, y, "nextyear", "Start next year from this one", Widget::Normal, [this] {
+    double nw = button(0, x + 276, y, "nextyear", "Start next year from this one", Widget::Normal, [this] {
         commit();
         saveNow();
         filings.push_back(filing()->nextYear());
@@ -164,6 +164,7 @@ void App::outPage() {
         say("This is " + filing()->year() + " of " + filing()->company() + ". Last year's figures are in place.");
     });
     double rw = size("Remove this filing", Type::Body).w + 28;
+    if (x + w - rw < x + 276 + nw + 24) y += 44;          // on a line of its own when there is no room
     button(0, x + w - rw, y, "remove", "Remove this filing", Widget::Danger, [this] {
         if (!confirm(window, "Remove " + filing()->company() + ", " + filing()->year() + "?", "A copy stays in the folder \"deleted\" of the program's data.")) return;
         KillTimer(window, 2);

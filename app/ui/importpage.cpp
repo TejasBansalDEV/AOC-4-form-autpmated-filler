@@ -244,7 +244,7 @@ double App::loadedCard(size_t n, double x, double y, double w) {
     }
     // Figures
     if (!s.rows.empty()) {
-        double target = std::min(330.0, iw * 0.38), num1 = 118, num2 = 118, name = iw - target - num1 - num2 - 24;
+        double target = std::min(330.0, iw * 0.36), num1 = iw < 700 ? 104 : 118, num2 = num1, name = iw - target - num1 - num2 - 24;
         double c1 = in + name + 8, c2 = c1 + num1 + 4, c3 = c2 + num2 + 12;
         y += 8;
         label(0, in, y, name, s.ledgers ? "Ledger" : "Line in the document", Type::SmallBold, k.soft, false);
@@ -268,9 +268,10 @@ double App::loadedCard(size_t n, double x, double y, double w) {
             };
             Color ink = r.target.empty() ? k.soft : k.text;
             string under = r.group.empty() ? r.hint : r.hint.empty() ? r.group : r.group + ". " + r.hint;
-            double rowH = under.empty() ? 36 : 44;
-            label(0, in, y + (under.empty() ? 9 : 4), name, r.label, Type::Body, ink, false);
-            if (!under.empty()) label(0, in, y + 23, name, under, Type::Small, r.hint.empty() || r.hint == "As last time" ? k.soft : k.warn, false);
+            // Long names take as many lines as they need: the user has to recognise them.
+            double nameH = size(r.label, Type::Body, name).h, rowH = std::max(under.empty() ? 36.0 : 44.0, nameH + (under.empty() ? 12 : 28));
+            label(0, in, y + (under.empty() ? (rowH - nameH) / 2 : 4), name, r.label, Type::Body, ink);
+            if (!under.empty()) label(0, in, y + 4 + nameH + 2, name, under, Type::Small, r.hint.empty() || r.hint == "As last time" ? k.soft : k.warn, false);
             double ty = y + (rowH - 18) / 2;
             label(0, c1, ty, num1, show(r.cy), Type::Body, ink, false, Align::Right);
             label(0, c2, ty, num2, show(r.py), Type::Body, lastYear ? k.soft : ink, false, Align::Right);
@@ -313,7 +314,7 @@ void App::importPage() {
         c.frame(b, over ? k.accent : k.soft, 10, 1, true);
         double m = b.y + b.h / 2;
         c.text({ b.x + 20, m - 24, b.w - 40, 24 }, busyText.empty() ? "Drop files here, or click to choose them" : busyText, Type::Heading, busyText.empty() ? k.text : k.accent, Align::Center);
-        c.text({ b.x + 20, m + 4, b.w - 40, 20 }, busyText.empty() ? "Excel, PDF, scan, Word, CSV, HTML, XML, JSON or a photo. Several files at once are fine." : "You can go on working meanwhile.", Type::Body, k.soft, Align::Center);
+        c.text({ b.x + 20, m + 4, b.w - 40, 20 }, busyText.empty() ? "Excel, PDF, scan, photo, Word, CSV, HTML, XML or JSON. Several at once are fine." : "You can go on working meanwhile.", Type::Body, k.soft, Align::Center);
     };
     add(drop);
     y += drop.box.h + 12;

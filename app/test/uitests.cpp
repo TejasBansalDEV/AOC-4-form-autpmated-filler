@@ -1,6 +1,7 @@
 // Opens the real windows, clicks and types in them, and looks at what lands in the filing. Pictures of the pages go to the folder.
 #include "sample.h"
 #include "../ui/app.h"
+#include "crash.h"
 
 #include <algorithm>
 #include <cmath>
@@ -89,6 +90,15 @@ static void choose(Surface& s, const string& id, const string& text) {
     if (n >= 0) p->choose(n);
     pump(20);
 }
+/// Answers a question: buttons side by side where there is room, else a list.
+static void answer(Surface& s, const string& id, const string& text) {
+    const Widget* w = s.find(id);
+    if (!w || w->kind != Widget::Choice) { choose(s, id, text); return; }
+    size_t n = w->options.size(), k = 0;
+    while (k < n && w->options[k] != text) k++;
+    yes(k < n, id + " offers " + text);
+    click(s, id, ((double)k + 0.5) / (double)n);
+}
 static string get(const string& key) { return app->filing() ? app->filing()->get(key) : "no filing"; }
 
 static void run() {
@@ -140,8 +150,8 @@ static void run() {
     is(get("bd.date"), "01/09/2026", "a date written another way");
     choose(*app, "bd.nature", "Adopted Financial statements");
     is(get("bd.nature"), "Adopted Financial statements", "a long choice comes from a list");
-    click(*app, "bd.adjourned", 0.5);
-    is(get("bd.adjourned"), "No", "the part that is clicked is the answer");
+    answer(*app, "bd.adjourned", "No");
+    is(get("bd.adjourned"), "No", "the answer that is clicked is kept");
     click(*app, "s:people");
     click(*app, "sign.1.id", 0.3);
     type(*app, "01234567");
@@ -256,6 +266,7 @@ static void run() {
 int main(int argc, char** argv) {
     work = argc > 1 ? argv[1] : "obj/ui";
     makeFolder(work);
+    tellCrashes();
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     startDrawing();
     try { run(); }
