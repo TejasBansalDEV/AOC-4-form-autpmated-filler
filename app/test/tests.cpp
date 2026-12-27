@@ -4,6 +4,7 @@
 #include "../core/layout.h"
 #include "../core/zip.h"
 #include "../read/extract.h"
+#include "../read/ocr.h"
 #include "../write/draw.h"
 #include "../write/excel.h"
 #include "ocr_test.h"
@@ -462,6 +463,95 @@ static void damage() {
     is(tried, 600, "damaged files");
 }
 
+/// Digits as boxes of 18 by 27 points, with commas that hang below the line and points that do not
+static vector<uint8_t> boxes(const string& text, int& width, int& height) {
+    width = (int)text.size() * 22 + 80; height = 80;
+    vector<uint8_t> gray((size_t)width * (size_t)height, 242);
+    auto fill = [&](int x0, int y0, int x1, int y1, uint8_t g) { for (int y = y0; y < y1; y++) for (int x = x0; x < x1; x++) gray[(size_t)y * (size_t)width + (size_t)x] = g; };
+    int x = 30;
+    for (char c : text) {
+        if (c == ',') { fill(x + 4, 46, x + 8, 50, 20); fill(x + 5, 50, x + 7, 55, 180); x += 11; }      // the tail is only a shade
+        else if (c == '.') { fill(x + 4, 46, x + 8, 50, 20); x += 11; }
+        else if (c == ' ') x += 11;
+        else { fill(x, 23, x + 18, 50, 20); fill(x + 5, 28, x + 13, 45, 242); x += 21; }
+    }
+    return gray;
+}
+/// The widths of the gaps between the things on the line
+static string gaps(const vector<uint8_t>& gray, int width, int height) {
+    string r;
+    int last = -1;
+    for (int x = 0; x < width; x++) {
+        bool ink = false;
+        for (int y = 0; y < height; y++) if (gray[(size_t)y * (size_t)width + (size_t)x] < 150) ink = true;
+        if (!ink) continue;
+        if (last >= 0 && x - last > 1) r += (r.empty() ? "" : " ") + std::to_string(x - last - 1);
+        last = x;
+    }
+    return r;
+}
+static void commas() {
+    auto close = [](const string& text, size_t joints, const string& want) {
+        int w, h;
+        auto gray = boxes(text, w, h);
+        auto found = closeCommas(gray, w, h);
+        is(found.size(), joints, "commas in " + text);
+        if (!want.empty()) is(gaps(gray, w, h), want, "gaps in " + text);
+    };
+    close("8,88,888", 2, "3 3 3 3 3");
+    close("8,888.88", 1, "3 3 3 7 3 3");            // the decimal point stays where it is
+    close("888.88", 0, "3 3 7 3 3");
+    close("88,8888", 0, "3 14 3 3 3");              // a date: the comma goes, the gap stays
+    close("88,88", 0, "3 7 3 3");                   // no amount has two digits at the end
+    close("888888", 0, "3 3 3 3 3");
+    auto words = [](const vector<Seen>& list, const vector<Joint>& joints) { string r; for (const Seen& s : joinPieces(list, joints)) r += (r.empty() ? "" : "|") + s.text; return r; };
+    const vector<Joint> two = { { 125, 20, 47 }, { 175, 20, 47 } };
+    is(words({ { "Cash", 10, 60, 33, 27 }, { "4", 105, 123, 33, 27 }, { "IO", 127, 173, 33, 27 }, { "000", 177, 240, 33, 27 } }, two), "Cash|410000", "pieces become one number");
+    is(words({ { "Cash", 10, 60, 33, 27 }, { "4", 105, 123, 33, 27 }, { "000", 177, 240, 33, 27 } }, two), "Cash|?", "a number with a piece missing is not guessed");
+    is(words({ { "410000", 105, 240, 33, 27 } }, two), "410000", "a whole number stays");
+    is(words({ { "1,", 100, 112, 33, 27 }, { "00000.00", 135, 260, 33, 27 }, { "5,00", 400, 450, 33, 27 } }, {}), "100000.00|5,00", "a comma that was left ends a piece");
+    is(words({ { "11", 100, 130, 33, 27 }, { "12", 100, 130, 90, 27 } }, {}), "11|12", "other numbers stay apart");
+
+    // A photo of the accounts in which one piece of this year's stock was not seen
+    string path = joinPath(work, "photo.bmp");
+    writeFile(path, "BM");
+    auto photo = [&](bool lost) {
+        return readAccounts(path, [lost](const string&, int) {
+            vector<Seen> seen;
+            vector<Joint> joints;
+            double y = 200;
+            const double right[] = { 0, 0, 1640, 1987, 2321 };
+            for (auto& row : Accounts) {
+                y += 90;
+                for (size_t c = 0; c < row.size(); c++) {
+                    if (row[c].empty()) continue;
+                    if (c < 2) { double x = c ? 190 : 104; for (const string& w : split(row[c], ' ')) { seen.push_back({ w, x, x + (double)w.size() * 15, y, 27 }); x += (double)w.size() * 15 + 12; } continue; }
+                    auto v = c > 2 ? num::parse(row[c]) : optional<Dec>();
+                    auto pieces = v ? split(num::show(*v), ',') : vector<string>{ row[c] };
+                    double x = right[c];
+                    for (size_t i = pieces.size(); i-- > 0;) {
+                        double from = x - (double)pieces[i].size() * 20;
+                        if (!(lost && row[1] == "Inventories" && c == 3 && i == 1)) seen.push_back({ pieces[i], from, x, y, 27 });
+                        x = from - 4;
+                        if (i) joints.push_back({ x + 2, y - 13, y + 13 });
+                    }
+                }
+            }
+            return joinPieces(seen, joints);
+        });
+    };
+    for (bool lost : { false, true }) {
+        FoundSet set = photo(lost);
+        Filing f;
+        apply(set, f);
+        string what = lost ? "photo with a lost piece: " : "photo: ";
+        is(f.get("bs.inventory.cy"), lost ? "" : "120776", what + "stock this year");
+        is(f.get("bs.inventory.py"), "90330", what + "stock last year");
+        is(f.get("bs.reserves.cy"), "465321", what + "reserves this year");
+        is(f.get("bs.cash.py"), "140000", what + "cash last year");
+    }
+}
+
 int main(int argc, char** argv) {
     work = argc > 1 ? argv[1] : "work";
     for (const char* ext : { ".xlsx", ".csv", ".xml", ".json", ".pdf", ".html", ".xls", ".docx", ".zip" }) if (folderExists(work)) for (const string& f : filesIn(work, ext)) removeFile(joinPath(work, f));
@@ -470,7 +560,7 @@ int main(int argc, char** argv) {
     string only = argc > 2 ? argv[2] : "";
     const std::pair<const char*, void (*)()> all[] = {
         { "form definition", definition }, { "numbers and dates", numbers }, { "valid filing", valid }, { "checks catch mistakes", mistakes }, { "due dates", dueDates }, { "next year", nextYear }, { "storage and backup", storage },
-        { "excel import", excelImport }, { "statements with notes", notesImport }, { "trial balance import", trialBalance }, { "tally import", tallyImport }, { "pdf import", pdfImport }, { "lost decimal point", figures }, { "signatures", signatures },
+        { "excel import", excelImport }, { "statements with notes", notesImport }, { "trial balance import", trialBalance }, { "tally import", tallyImport }, { "pdf import", pdfImport }, { "lost decimal point", figures }, { "signatures", signatures }, { "commas in scans", commas },
         { "scan import", [] { ocrTest(work, Accounts, [](bool ok, const string& what) { yes(ok, what); }); } },
         { "form as pdf", formPdf }, { "fill excel", fillExcel }, { "website list", website }, { "damaged files", damage }
     };

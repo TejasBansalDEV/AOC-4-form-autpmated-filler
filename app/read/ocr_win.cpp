@@ -281,7 +281,7 @@ struct Scanner {
     vector<Seen> read(const string& path, int number) {
         const char* const what = "read the text of this scan";
         Gray g = picture(path, number);
-        eraseCommas(g.points, g.w, g.h);
+        vector<Joint> joints = closeCommas(g.points, g.w, g.h);
         Ptr<Bytes> bytes;
         bytes.p = new Bytes();
         bytes->data.resize(g.points.size() * 4);
@@ -315,7 +315,7 @@ struct Scanner {
                 seen.push_back({ fixDigits(textOf(text)), r.x, r.x + r.w, r.y + r.h / 2, r.h });
             }
         }
-        return seen;
+        return joinPieces(std::move(seen), joints);
     }
 };
 

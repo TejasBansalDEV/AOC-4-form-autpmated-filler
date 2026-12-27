@@ -193,7 +193,7 @@ struct Reader {
         vector<Tok> toks;
         for (const Tok& t : l.toks) {
             vector<size_t> ends;
-            for (size_t i = 0; i + 4 <= t.text.size(); i++) if ((t.text.compare(i, 2, "20") == 0 || t.text.compare(i, 2, "19") == 0) && isDigit(t.text[i + 2]) && isDigit(t.text[i + 3]) && (i == 0 || isSpace(t.text[i - 1]) || strchr(".,/-", t.text[i - 1])) && (i + 4 == t.text.size() || isSpace(t.text[i + 4]) || t.text[i + 4] == ',')) ends.push_back(i + 4);
+            for (size_t i = 0; i + 4 <= t.text.size(); i++) if ((t.text.compare(i, 2, "20") == 0 || t.text.compare(i, 2, "19") == 0) && isDigit(t.text[i + 2]) && isDigit(t.text[i + 3]) && (i == 0 || isSpace(t.text[i - 1]) || strchr(".,/-", t.text[i - 1])) && (i + 4 == t.text.size() || isSpace(t.text[i + 4]) || t.text[i + 4] == ',' || isAlpha(t.text[i + 4]))) ends.push_back(i + 4);
             string low = lower(t.text);
             if (ends.size() != 2 || t.left == t.right || t.text.size() > 80 || has(low, " to ") || has(low, "-") || has(low, "and")) { toks.push_back(t); continue; }
             double wide = (t.right - t.left) / t.text.size();

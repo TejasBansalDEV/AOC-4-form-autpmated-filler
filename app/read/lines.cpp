@@ -24,7 +24,36 @@ static bool figure(const string& s) {
     return any;
 }
 
+static bool isYear(string_view s) { return s.size() == 4 && (s.substr(0, 2) == "20" || s.substr(0, 2) == "19") && isDigit(s[2]) && isDigit(s[3]); }
+
+/// "31 March 2026 | As at 31 March 2025": a date is complete and the heading of the next column begins.
+static bool nextHeading(const string& last, const string& word) {
+    string a = lower(last), b = lower(word);
+    while (!b.empty() && !isAlnum(b.back())) b.pop_back();
+    if (b == "as" && (a == "note" || a == "notes" || a == "note no" || a == "note no." || a == "notes no." || a == "particulars" || a == "sch." || a == "schedule")) return true;
+    if (a.size() < 8 || !isYear(string_view(a).substr(a.size() - 4)) || isAlnum(a[a.size() - 5])) return false;
+    return b == "as" || b == "31" || b == "31st" || b == "march" || b == "year" || b == "fy" || (b == "for" && has(a, "for the year")) || dates::parse(word).has_value();
+}
+static bool endsWithMonth(string s) {
+    while (!s.empty() && !isAlnum(s.back())) s.pop_back();
+    s = lower(s.substr(s.find_last_of(' ') + 1));
+    if (s.size() < 3) return false;
+    for (const char* m : { "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december" }) if (starts(m, s)) return true;
+    return false;
+}
+
 vector<Line> linesOf(vector<Seen> words, int page) {
+    // "2026As": two headings without a gap
+    for (size_t i = 0; i < words.size(); i++) {
+        Seen& w = words[i];
+        if (w.text.size() < 6 || w.text.size() > 8 || !isYear(string_view(w.text).substr(0, 4)) || lower(w.text.substr(4, 2)) != "as" || (w.text.size() == 8 && lower(w.text.substr(6)) != "at") || w.text.size() == 7) continue;
+        Seen second = w;
+        second.left = w.left + (w.right - w.left) * 4.0 / (double)w.text.size() + 1;
+        second.text = w.text.substr(4);
+        w.right = second.left - 1;
+        w.text.resize(4);
+        words.insert(words.begin() + (long)i + 1, second);
+    }
     words.erase(std::remove_if(words.begin(), words.end(), [](const Seen& w) { return trim(w.text).empty(); }), words.end());
     std::stable_sort(words.begin(), words.end(), [](const Seen& a, const Seen& b) { return a.mid < b.mid; });
     struct Group { vector<Seen> w; double sum = 0, high = 0; };
@@ -63,6 +92,8 @@ vector<Line> linesOf(vector<Seen> words, int page) {
                 // "31" in "31 March 2026" is a word of the text, not a figure.
                 if (!join && lastFigure && !fig && gap < height * 0.95 && last.text.size() <= 4 && line.toks.size() >= 1 && isDigit(last.text[0]) && isAlpha(w.text[0])) join = true;
                 if (!join && !lastFigure && fig && gap < height * 0.5 && w.text.size() <= 5 && !last.text.empty() && w.text.find(',') == string::npos) join = true;
+                if (!join && !lastFigure && gap < height * 0.95 && isYear(w.text) && endsWithMonth(last.text)) join = true;
+                if (join && gap > -height && nextHeading(last.text, w.text)) join = false;
             }
             if (join) { line.toks.back().text = joined; line.toks.back().right = std::max(line.toks.back().right, w.right); }
             else { Tok t; t.text = w.text; t.left = w.left; t.right = w.right; line.toks.push_back(t); }
