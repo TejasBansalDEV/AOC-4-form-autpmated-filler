@@ -11,5 +11,12 @@ AOC4-Data/
 *.jpeg
 *.png
 *.json
+*.ods
+*.docx
+*.html
+*.htm
+*.tif
+*.tiff
+*.bmp
 !package.json
 !app/res/aoc4-2015.pdf

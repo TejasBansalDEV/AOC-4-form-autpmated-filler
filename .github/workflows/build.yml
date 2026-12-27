@@ -54,4 +54,6 @@ jobs:
         if: always()
         with:
           name: pictures
-          path: ui/*.bmp
+          path: |
+            ui/*.bmp
+            work/words-*.log

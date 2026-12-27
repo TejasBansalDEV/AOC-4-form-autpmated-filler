@@ -89,7 +89,14 @@ void ocrTest(const string& work, const vector<vector<string>>& accounts, const s
         int w = 1654, h = 2339;
         auto gray = picture(accounts, w, h, rough);
         writeFile(path, kind == 2 ? bmp(gray, w, h) : scanPdf(gray, w, h));
-        FoundSet set = readAccounts(path, scan);
+        // The recognised words go to a file beside the scan, to see why a figure was misread.
+        string words;
+        FoundSet set = readAccounts(path, [&](const string& file, int page) {
+            vector<Seen> seen = scan(file, page);
+            for (const Seen& w : seen) { char at[80]; snprintf(at, sizeof at, "%.1f %.1f %.1f %.1f ", w.left, w.right, w.mid, w.height); words += at + w.text + "\n"; }
+            return seen;
+        });
+        writeFile(joinPath(work, "words-" + std::to_string(kind) + ".log"), words);
         Filing f;
         if (!set.rows.empty()) apply(set, f);
         int read = 0;
