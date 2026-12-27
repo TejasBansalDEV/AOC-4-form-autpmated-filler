@@ -13,5 +13,7 @@ struct Joint { double x, top, bottom; };
 vector<Joint> closeCommas(vector<uint8_t>& gray, int width, int height);
 /// Puts numbers together that came back in pieces. A number with a piece missing becomes "?", because a wrong figure is worse than none.
 vector<Seen> joinPieces(vector<Seen> words, const vector<Joint>& joints);
+/// Levels the lines of a page that lay crooked in the scanner, so that both columns of figures stay with their row. Returns the slope.
+double straighten(vector<Seen>& words);
 
 } // namespace aoc

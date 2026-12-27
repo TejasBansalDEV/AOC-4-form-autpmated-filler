@@ -315,7 +315,9 @@ struct Scanner {
                 seen.push_back({ fixDigits(textOf(text)), r.x, r.x + r.w, r.y + r.h / 2, r.h });
             }
         }
-        return joinPieces(std::move(seen), joints);
+        seen = joinPieces(std::move(seen), joints);
+        straighten(seen);
+        return seen;
     }
 };
 

@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -523,8 +524,8 @@ static void commas() {
     // A photo of the accounts in which one piece of this year's stock was not seen
     string path = joinPath(work, "photo.bmp");
     writeFile(path, "BM");
-    auto photo = [&](bool lost) {
-        return readAccounts(path, [lost](const string&, int) {
+    auto photo = [&](bool lost, double slope) {
+        return readAccounts(path, [lost, slope](const string&, int) {
             vector<Seen> seen;
             vector<Joint> joints;
             double y = 200;
@@ -545,11 +546,15 @@ static void commas() {
                     }
                 }
             }
-            return joinPieces(seen, joints);
+            for (Seen& w : seen) w.mid += slope * w.left;
+            for (Joint& j : joints) { j.top += slope * j.x; j.bottom += slope * j.x; }
+            auto whole = joinPieces(seen, joints);
+            is(std::fabs(straighten(whole) - slope) < 0.002, true, "the slope of the page is found: " + std::to_string(slope));
+            return whole;
         });
     };
-    for (bool lost : { false, true }) {
-        FoundSet set = photo(lost);
+    for (double slope : { 0.0, 0.007, 0.03, -0.03 }) for (bool lost : { false, true }) {
+        FoundSet set = photo(lost, slope);
         Filing f;
         apply(set, f);
         string what = lost ? "photo with a lost piece: " : "photo: ";
@@ -557,6 +562,7 @@ static void commas() {
         is(f.get("bs.inventory.py"), "90330", what + "stock last year");
         is(f.get("bs.reserves.cy"), "465321", what + "reserves this year");
         is(f.get("bs.cash.py"), "140000", what + "cash last year");
+        is(f.get("bs.tp_other.py"), "60220", what + "creditors last year");
     }
 }
 

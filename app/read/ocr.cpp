@@ -209,4 +209,28 @@ vector<Seen> joinPieces(vector<Seen> words, const vector<Joint>& joints) {
     return out;
 }
 
+double straighten(vector<Seen>& words) {
+    if (words.size() < 12) return 0;
+    vector<double> high, at(words.size());
+    for (const Seen& w : words) high.push_back(w.height);
+    std::nth_element(high.begin(), high.begin() + (long)high.size() / 2, high.end());
+    const double near = std::max(2.0, high[high.size() / 2] * 0.15);
+    // With the right slope most words stand level with many others.
+    auto level = [&](double slope) {
+        for (size_t i = 0; i < words.size(); i++) at[i] = words[i].mid - slope * words[i].left;
+        std::sort(at.begin(), at.end());
+        double sum = 0;
+        for (size_t i = 0, from = 0, to = 0; i < at.size(); i++) {
+            while (at[i] - at[from] > near) from++;
+            while (to < at.size() && at[to] - at[i] <= near) to++;
+            sum += (double)(to - from);
+        }
+        return sum;
+    };
+    double best = 0, most = level(0) * 1.03;            // a straight page stays as it is
+    for (int step = 1; step <= 90; step++) for (double slope : { step * 0.0005, step * -0.0005 }) if (double sum = level(slope); sum > most) { most = sum; best = slope; }
+    if (best != 0) for (Seen& w : words) w.mid -= best * w.left;
+    return best;
+}
+
 } // namespace aoc
